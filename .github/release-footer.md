@@ -16,3 +16,4 @@ Open Photo Booth is free and open source. Donations keep it going:
 - **Solana:** `E8tLUC1RhBpRoF1we4onS5MkmpDQVVRvrqbE6Pyhufon`
 - **EVM (Ethereum, Base, Arbitrum, Polygon, BNB Chain…):** `0xaAC0B63a317217675985CC78b7750e6DEfEFf119`
 - **Bitcoin:** `bc1qvg5uvqahyarfcnxmsuds9pvvu56kyekn3hwjf3`
+- **Monero:** `42dAQ4wvXHSJcT849sstmVMmp5vPWFbL7PdGvv1WGFiUfmnf78AXpVwbg3X4yZ2xc38QsxJrnniMSKMSJkd1STeLGrssaJs`
