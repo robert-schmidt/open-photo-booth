@@ -512,6 +512,7 @@ Open Photo Booth is free and always will be. If it saved you a subscription or m
 | **Solana** (SOL, USDC, …) | `E8tLUC1RhBpRoF1we4onS5MkmpDQVVRvrqbE6Pyhufon` |
 | **EVM** (Ethereum, Base, Arbitrum, Polygon, BNB Chain, … ETH and tokens) | `0xaAC0B63a317217675985CC78b7750e6DEfEFf119` |
 | **Bitcoin** | `bc1qvg5uvqahyarfcnxmsuds9pvvu56kyekn3hwjf3` |
+| **Monero** | `42dAQ4wvXHSJcT849sstmVMmp5vPWFbL7PdGvv1WGFiUfmnf78AXpVwbg3X4yZ2xc38QsxJrnniMSKMSJkd1STeLGrssaJs` |
 
 Starring the repository, reporting bugs and sharing layouts help a lot too.
 
