@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+
+- **The layout editor's font list shows every font installed on the computer.** It used to offer only the font the text already had (Georgia), and a short fixed list after clearing the box. A layout's font stays in the list on a computer that doesn't have it ([#1](https://github.com/robert-schmidt/open-photo-booth/issues/1)).
+
 ## [0.5.0] - 2026-11-27
 
 ### Added

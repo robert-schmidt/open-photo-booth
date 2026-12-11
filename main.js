@@ -279,8 +279,10 @@ app.whenReady().then(async () => {
     return net.fetch(pathToFileURL(file).toString())
   })
   powerSaveBlocker.start('prevent-display-sleep')
-  session.defaultSession.setPermissionRequestHandler((_wc, perm, cb) => cb(perm === 'media'))
-  session.defaultSession.setPermissionCheckHandler((_wc, perm) => perm === 'media')
+  // The camera, and the installed fonts for the layout editor's font list
+  const allowed = perm => perm === 'media' || perm === 'local-fonts'
+  session.defaultSession.setPermissionRequestHandler((_wc, perm, cb) => cb(allowed(perm)))
+  session.defaultSession.setPermissionCheckHandler((_wc, perm) => allowed(perm))
   win = new BrowserWindow({
     width: 1280, height: 800, minWidth: 900, minHeight: 600, backgroundColor: '#000', autoHideMenuBar: true,
     kiosk: (await readSettings()).kiosk,
