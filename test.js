@@ -193,4 +193,13 @@ for (const k of ['swapperFp16', 'swapperFp32', 'arcface']) assert.ok(main.includ
 // Versioning: the version in package.json has its dated entry in the changelog (the release notes are cut from it).
 assert.match(fs.readFileSync(path.join(__dirname, 'CHANGELOG.md'), 'utf8'), new RegExp(`^## \\[${require('./package.json').version.replaceAll('.', '\\.')}\\] - \\d{4}-\\d\\d-\\d\\d$`, 'm'), 'CHANGELOG.md has an entry for this version')
 
+// Printing: every sheet that isn't square goes out landscape; a portrait one is turned in the page (issue #2).
+const strip2up = L.printPage(4, 6), postcard = L.printPage(6, 4), square = L.printPage(4, 4)
+assert.deepEqual([strip2up.landscape, postcard.landscape, square.landscape], [true, true, false])
+assert.deepEqual(strip2up.pageSize, { width: 101600, height: 152400 })
+assert.deepEqual(postcard.pageSize, strip2up.pageSize)
+assert.match(strip2up.css, /rotate\(90deg\)/)
+assert.doesNotMatch(postcard.css + square.css, /rotate/)
+
 console.log('ok')
+

@@ -92,7 +92,19 @@ const Layout = (() => {
 
   const fillText = (s, vars) => s.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m)
 
-  return { parse, fromNodes, toXml, element, shots, argb, css, cover, contain, fillText }
+  // The page a w x h inch sheet prints on. Every sheet that isn't square goes out landscape, and a portrait one is turned a
+  // quarter in the page: drivers whose paper is 6×4 landscape (DNP) crop a portrait page rather than turn it (issue #2).
+  function printPage(w, h) {
+    const long = Math.max(w, h), short = Math.min(w, h)
+    const img = h > w ? `width:${short}in;height:${long}in;transform-origin:0 0;transform:translateX(${long}in) rotate(90deg)` : 'width:100%;height:100%'
+    return {
+      css: `@page{margin:0}html,body{margin:0;height:100%;overflow:hidden}img{${img};object-fit:contain;display:block}`,
+      landscape: w !== h,
+      pageSize: { width: Math.round(short * 25400), height: Math.round(long * 25400) }, // microns
+    }
+  }
+
+  return { parse, fromNodes, toXml, element, shots, argb, css, cover, contain, fillText, printPage }
 })()
 
 if (typeof module !== 'undefined') module.exports = Layout
