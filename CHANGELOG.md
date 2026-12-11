@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-11
+
 ### Fixed
 
 - **A video message's preview shows the whole video**, fitted to the screen. A video from a camera with a large or upright picture showed only its top-left corner.
@@ -147,7 +149,8 @@ First public release.
 - **Input:** `Space`/`Enter` start a session, for USB buttons and foot pedals.
 - **Installers:** macOS (Apple Silicon and Intel, ad-hoc signed) and Windows, built and published by GitHub Actions.
 
-[Unreleased]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.5.2...HEAD
+[0.5.2]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.4.0...v0.4.1
