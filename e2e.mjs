@@ -714,7 +714,7 @@ try {
   await shot('editor.jpg')
 
   // 4. Screenshots: review screen and all built-in layouts with placeholder photos.
-  await evaluate(`show('attract'); template = templates.find(t => t.id === 'builtin:postcard'); current = { shots: placeholderShots(4), saved: Promise.resolve({}) }; Review.open(); document.querySelector('#stickers .sticker').click()`)
+  await evaluate(`show('attract'); template = templates.find(t => t.id === 'builtin:postcard'); current = { shots: placeholderShots(4), saved: Promise.resolve({}) }; Review.open().then(() => document.querySelector('#stickers .sticker').click())`) // open() resets the selection after its awaits: a click before that is lost
   await evaluate(`document.querySelector('[data-tab="looksTool"]').click(); document.querySelectorAll('.thumb .pick')[1].click()`)
   await clean(); await sleep(400)
   await shot('review.jpg')
