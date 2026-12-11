@@ -7,6 +7,7 @@ const Events = require('./events.js')
 const Cameras = require('./cameras.js')
 const LocalShare = require('./local-share.js')
 const Update = require('./update.js')
+const Layout = require('./layout.js')
 const crypto = require('node:crypto')
 
 const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp' }
@@ -93,15 +94,14 @@ async function listTemplates() {
 async function print(file, widthIn, heightIn) {
   const s = await readSettings()
   if (!path.resolve(file).startsWith(path.resolve(s.outputDir) + path.sep)) return 'not a booth photo'
-  const html = path.join(os.tmpdir(), `opb-print-${Date.now()}.html`)
-  await fs.writeFile(html, `<!doctype html><style>@page{margin:0}html,body{margin:0;height:100%}img{width:100%;height:100%;object-fit:contain;display:block}</style><img src="${pathToFileURL(file)}">`)
+  const html = path.join(os.tmpdir(), `opb-print-${Date.now()}.html`), page = Layout.printPage(widthIn, heightIn)
+  await fs.writeFile(html, `<!doctype html><style>${page.css}</style><img src="${pathToFileURL(file)}">`)
   const pw = new BrowserWindow({ show: false })
   try {
     await pw.loadFile(html)
     return await new Promise(resolve => pw.webContents.print({
       silent: !!s.printer, deviceName: s.printer || undefined, copies: s.copies, printBackground: true,
-      margins: { marginType: 'none' }, landscape: widthIn > heightIn,
-      pageSize: { width: Math.round(Math.min(widthIn, heightIn) * 25400), height: Math.round(Math.max(widthIn, heightIn) * 25400) },
+      margins: { marginType: 'none' }, landscape: page.landscape, pageSize: page.pageSize,
     }, (ok, reason) => resolve(ok ? null : reason)))
   } finally {
     pw.destroy()

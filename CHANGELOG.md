@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Fixed
 
 - **The layout editor's font list shows every font installed on the computer.** It used to offer only the font the text already had (Georgia), and a short fixed list after clearing the box. A layout's font stays in the list on a computer that doesn't have it ([#1](https://github.com/robert-schmidt/open-photo-booth/issues/1)).
+- **Portrait sheets, such as 2-up strips, print turned onto the paper instead of cropped** on printers whose 6×4 paper is landscape, like the DNP DS40 on Windows. Every sheet that isn't square is now sent landscape, and a portrait one is turned in the page, so the 2-inch cut lands between the strips ([#2](https://github.com/robert-schmidt/open-photo-booth/issues/2)).
 
 ## [0.5.0] - 2026-11-27
 
