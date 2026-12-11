@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-11
+
 ### Fixed
 
 - **The layout editor's font list shows every font installed on the computer.** It used to offer only the font the text already had (Georgia), and a short fixed list after clearing the box. A layout's font stays in the list on a computer that doesn't have it ([#1](https://github.com/robert-schmidt/open-photo-booth/issues/1)).
@@ -139,7 +141,8 @@ First public release.
 - **Input:** `Space`/`Enter` start a session, for USB buttons and foot pedals.
 - **Installers:** macOS (Apple Silicon and Intel, ad-hoc signed) and Windows, built and published by GitHub Actions.
 
-[Unreleased]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.3.2...v0.4.0
