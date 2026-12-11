@@ -14,19 +14,44 @@ const AI = (() => {
     baseOptions: await model('selfie_segmenter.tflite'), runningMode: 'IMAGE', outputConfidenceMasks: true, outputCategoryMask: false,
   }))())
 
-  // Where the people are, as a canvas whose alpha is the model's confidence (at the model's own resolution; draw it scaled).
-  // Confidence is sharpened from 0.3–0.7 to 0–1, so edges are crisp instead of a wide haze.
-  async function person(c) {
-    const r = (await personSegmenter()).segment(c)
+  // Where the people are, as a canvas the size of c whose alpha is the model's confidence. The model sees 256 × 256
+  // pixels: shown a whole photo (a tall portrait one most of all), it found people in blotches and took dark chairs and
+  // shelves for them. So it is shown the square around the faces (see around()), and the rest is background; without
+  // faces, the whole photo. Confidence is sharpened from 0.3–0.7 to 0–1, so edges are crisp instead of a wide haze.
+  // Each canvas is asked once: a background's previews all start from the same photo.
+  const people = new WeakMap()
+  function person(c) {
+    if (!people.has(c)) people.set(c, findPeople(c).catch(e => { people.delete(c); throw e }))
+    return people.get(c)
+  }
+  async function findPeople(c) {
+    const b = around(await faces(c), c), crop = canvas(b.w, b.h)
+    crop.getContext('2d').drawImage(c, b.x, b.y, b.w, b.h, 0, 0, b.w, b.h)
+    const r = (await personSegmenter()).segment(crop)
     try {
       const m = r.confidenceMasks.at(-1), conf = m.getAsFloat32Array() // the last mask is "person" whether the model has 1 or 2 classes
-      const out = canvas(m.width, m.height), ctx = out.getContext('2d'), img = ctx.createImageData(m.width, m.height)
+      const mask = canvas(m.width, m.height), ctx = mask.getContext('2d'), img = ctx.createImageData(m.width, m.height)
       for (let i = 0; i < conf.length; i++) img.data[i * 4 + 3] = Math.min(1, Math.max(0, (conf[i] - 0.3) / 0.4)) * 255
       ctx.putImageData(img, 0, 0)
+      const out = canvas(c.width, c.height)
+      out.getContext('2d').drawImage(mask, b.x, b.y, b.w, b.h)
       return out
     } finally {
       r.close()
     }
+  }
+  // The people's part of a photo: the faces widened by two face sizes for shoulders and arms, one above for hair and
+  // hats, down to the bottom for bodies, then made square (the model's shape) where the photo allows.
+  // ponytail: someone far from every face, a hand waved at the side, is cut at the square's edge.
+  function around(fs, c) {
+    if (!fs.length) return { x: 0, y: 0, w: c.width, h: c.height }
+    const pts = fs.flatMap(f => f.pts), lo = k => Math.min(...pts.map(p => p[k])), hi = k => Math.max(...pts.map(p => p[k]))
+    const s = Math.max(...fs.map(f => Math.max(...['x', 'y'].map(k => Math.max(...f.pts.map(p => p[k])) - Math.min(...f.pts.map(p => p[k]))))))
+    let x0 = lo('x') - 2 * s, x1 = hi('x') + 2 * s, y0 = lo('y') - s
+    const y1 = c.height, d = (y1 - y0) - (x1 - x0)
+    if (d > 0) { x0 -= d / 2; x1 += d / 2 } else y0 += d
+    x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(c.width, Math.ceil(x1))
+    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }
   }
 
   // Faces in a canvas: landmarks in canvas pixels, plus blendshape scores by name (eyeBlinkLeft, …).

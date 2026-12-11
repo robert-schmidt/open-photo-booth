@@ -63,8 +63,10 @@
   @keyframes flash { from { opacity: 1; } }
 
   #review, #clip { grid-template-columns: minmax(0, 1fr) clamp(320px, 32vw, 520px); gap: 4vh; padding: 4vh; background: rgba(0,0,0,.92); }
-  .clip-stage { grid-column: 1; grid-row: 1; display: grid; place-items: center; min-height: 0; }
-  .clip-stage > * { max-width: 100%; max-height: 100%; border-radius: 8px; filter: drop-shadow(0 10px 30px rgba(0,0,0,.7)); }
+  .clip-stage { grid-column: 1; grid-row: 1; min-height: 0; }
+  /* Like #result: the box fills the stage and the clip is fitted into it. A cap of 100% alone let a 1920-pixel video
+     grow the stage past the screen, which then showed only its top-left corner. */
+  .clip-stage > * { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 10px 30px rgba(0,0,0,.7)); }
   .clip-stage > [hidden] { display: none; }
   .modes { display: flex; gap: 2vw; justify-content: center; }
   .modes button { display: grid; gap: 8px; place-items: center; min-width: 20vw; padding: 3vh 2vw; border-radius: 24px; font-size: clamp(1.2rem, 2.2vw, 2rem); background: rgba(20,20,24,.78); }
@@ -94,6 +96,7 @@
   .looks { display: grid; grid-auto-flow: column; grid-auto-columns: 108px; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; scrollbar-width: thin; }
   .look { display: grid; gap: 6px; padding: 6px 6px 10px; border-radius: 14px; background: #1c1c20; font-size: 1rem; scroll-snap-align: start; }
   .look img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
+  .looks > .spinner { margin: 48px 31px; }
   .look.on { background: var(--accent); }
   .tabs { display: flex; gap: 6px; padding: 6px; border-radius: 22px; background: #1c1c20; }
   .tabs button { flex: 1; display: grid; place-items: center; gap: 2px; min-height: 68px; padding: 6px 4px; border-radius: 16px; font-size: .95rem; background: none; }

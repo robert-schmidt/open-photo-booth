@@ -262,7 +262,11 @@ const Review = (() => {
   async function panel() {
     // One tool shows at a time; the tab bar appears once there are two. Only the open tool's previews are made.
     showTab()
-    const n = ++panels, target = selected ?? 0, preview = e => processed(small(current.shots[target]), { ...edits[target], ...e })
+    const n = ++panels, target = selected ?? 0, shot = current.shots[target], preview = e => processed(small(shot), { ...edits[target], ...e })
+    // Previews of another photo (the last guest's, the one before a retake, or a first look at a tool) give way to a
+    // spinner while this photo's are made: a background's need the people found first, which takes a moment.
+    const list = { looksTool: $('#looks'), bgTool: $('#bgs') }[tab]
+    if (list && list.shot !== shot) { list.replaceChildren(el('div', 'spinner')); list.shot = shot }
     const thumbs = await Promise.all(current.shots.map((s, i) => processed(small(s), edits[i])))
     const previews = await Promise.all(tab === 'looksTool' ? Object.keys(FILTERS).map(look => preview({ look })) : tab === 'bgTool' ? backgrounds().map(([bg]) => preview({ bg })) : [])
     if (n !== panels) return

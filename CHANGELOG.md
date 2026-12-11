@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+
+- **A video message's preview shows the whole video**, fitted to the screen. A video from a camera with a large or upright picture showed only its top-left corner.
+- **Background replacement finds people far better**, most of all in dim light and in upright photos. The person finder now looks at the part of the photo around the faces instead of the whole frame, so it no longer takes dark chairs and shelves for people or leaves holes in them. The background previews also appear sooner: the people are found once per photo, not once per backdrop.
+- **The Look and Background lists show a spinner while their previews are made**, instead of staying empty or showing the previous guest's photo.
+
 ## [0.5.1] - 2026-12-11
 
 ### Fixed

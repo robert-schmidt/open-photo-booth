@@ -481,6 +481,7 @@ try {
   assert.match(await evaluate('current.blob.type'), /mp4a|opus/, 'recorded with sound')
   const seconds = await evaluate(`(v => v.readyState ? v.duration : new Promise(r => v.onloadedmetadata = () => r(v.duration)))(document.querySelector('#clipVideo'))`)
   assert.ok(seconds > 2 && seconds < 4.5, `video lasts the event's 3 s: ${seconds}`)
+  assert.ok(await evaluate(`(v => { const r = v.getBoundingClientRect(); return r.right <= innerWidth && r.bottom <= innerHeight })(document.querySelector('#clipVideo'))`), 'the whole video is on screen, not its corner')
   // A look on the video message shows at once, and goes into the saved file when the guest finishes.
   await until(`document.querySelectorAll('#clipLooks .look').length > 1`)
   // A .cube look is drawn from the playing video; a CSS look is a filter on the video itself.
