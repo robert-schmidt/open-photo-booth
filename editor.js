@@ -16,6 +16,11 @@ const Editor = (() => {
   }
   const LAYOUT_FIELDS = [['name', 'Layout name', 'text'], ['size', 'Paper size', 'size'], ['width', 'Width (px)'], ['height', 'Height (px)'],
     ['dpi', 'Resolution (DPI)'], ['background', 'Background', 'color']]
+  // Fonts: the ones installed on this computer, read once when the editor first opens. These are for when they can't be read.
+  let fonts = ['Georgia', 'Arial', 'Helvetica', 'Times New Roman', 'Courier New', 'Verdana', 'Trebuchet MS', 'Impact', 'Palatino', 'Futura',
+    'Segoe UI', 'Brush Script MT', 'system-ui'], fontsRead
+  const readFonts = () => window.queryLocalFonts() // allowed in main.js
+    .then(list => { if (list.length) fonts = [...new Set(list.map(f => f.family))].sort((a, b) => a.localeCompare(b)) }, () => {})
   const HANDLE = 12 // resize handle size in screen pixels
   const stage = $('#edCanvas'), props = $('#edProps'), list = $('#edList')
   let t, sourceId, sel = -1, images = {}, files = {}, history = [], hpos = 0, savedJson = '', drag = null, scale = 1, raf = 0
@@ -49,7 +54,8 @@ const Editor = (() => {
     list.value = sourceId || ''
   }
 
-  function open(id) {
+  async function open(id) {
+    await (fontsRead ??= readFonts())
     fill($('#edNewSize'), SIZES.map(([label], i) => [i, label]))
     $('#edNewSize').value = 1
     show('editor')
@@ -181,6 +187,11 @@ const Editor = (() => {
       input.value = SIZES.findIndex(([, w, h]) => w === t.width && h === t.height)
       if (input.value === '-1') input.value = ''
       input.onchange = () => { const s = SIZES[input.value]; if (s) { t.width = s[1]; t.height = s[2]; commit(); renderProps() } }
+    } else if (kind === 'font') {
+      input = document.createElement('select')
+      fill(input, [...new Set([obj[key], ...fonts])].map(f => [f, f])) // a layout's font stays listed on a computer without it
+      input.value = obj[key]
+      input.onchange = () => set(input.value, true)
     } else if (kind === 'align') {
       input = document.createElement('select')
       fill(input, [['left', 'Left'], ['center', 'Center'], ['right', 'Right']])
@@ -192,8 +203,7 @@ const Editor = (() => {
     } else {
       input = document.createElement(kind === 'textarea' ? 'textarea' : 'input')
       if (kind === 'textarea') input.rows = 3
-      else input.type = kind === 'font' ? 'text' : kind
-      if (kind === 'font') input.setAttribute('list', 'edFonts')
+      else input.type = kind
       input.value = obj[key]
       input.oninput = () => set(kind === 'number' ? Number(input.value) || 0 : input.value)
       input.onchange = () => { commit(); if (key === 'name' && obj !== t) $('#edTitle').textContent = `${obj.type} · ${obj.name}` }
