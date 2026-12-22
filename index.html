@@ -256,7 +256,7 @@
   <section id="welcome" class="screen">
     <div class="welcome-card">
       <img src="site/icon.png" alt="">
-      <h1>Welcome to Open Photo Booth</h1>
+      <h1 data-ui>Welcome to Open Photo Booth</h1>
     </div>
   </section>
 
@@ -319,31 +319,29 @@
 
   <section id="editor" class="screen">
     <aside class="ed-side">
-      <h3>Layouts</h3>
+      <h3 data-ui>Layouts</h3>
       <select id="edList" size="10"></select>
-      <div class="ed-row"><button id="edUse">Use in booth</button><button id="edDelete">Delete</button></div>
-      <h3>New layout</h3>
-      <div class="ed-row"><select id="edNewSize"></select><button id="edNew">New</button></div>
-      <h3>Add element</h3>
+      <div class="ed-row"><button id="edUse" data-ui>Use in booth</button><button id="edDelete" data-ui>Delete</button></div>
+      <h3 data-ui>New layout</h3>
+      <div class="ed-row"><select id="edNewSize"></select><button id="edNew" data-ui>New</button></div>
+      <h3 data-ui>Add element</h3>
       <div class="ed-buttons">
-        <button data-add="Photo">Photo slot</button><button data-add="Text">Text</button><button data-add="Image">Image</button>
-        <button data-add="Rectangle">Rectangle</button><button data-add="Ellipse">Ellipse</button>
+        <button data-add="Photo" data-ui>Photo slot</button><button data-add="Text" data-ui>Text</button><button data-add="Image" data-ui>Image</button>
+        <button data-add="Rectangle" data-ui>Rectangle</button><button data-add="Ellipse" data-ui>Ellipse</button>
       </div>
-      <p class="hint">Click to select · drag to move · drag the corner square to resize (Shift keeps proportions) ·
-        arrow keys nudge (Shift = 10px) · Delete removes · Ctrl/Cmd+D duplicates · Ctrl/Cmd+Z undo · Ctrl/Cmd+S save.
-        Click empty space to edit the layout itself.</p>
+      <p class="hint" data-ui>Click to select · drag to move · drag the corner square to resize (Shift keeps proportions) · arrow keys nudge (Shift = 10px) · Delete removes · Ctrl/Cmd+D duplicates · Ctrl/Cmd+Z undo · Ctrl/Cmd+S save. Click empty space to edit the layout itself.</p>
     </aside>
     <div class="ed-stage"><canvas id="edCanvas"></canvas></div>
     <aside class="ed-side">
-      <h3 id="edTitle">Layout</h3>
+      <h3 id="edTitle" data-ui>Layout</h3>
       <div id="edProps"></div>
       <div id="edElementActions" class="ed-buttons" hidden>
-        <button data-act="duplicate">Duplicate</button><button data-act="front">To front</button><button data-act="forward">Forward</button>
-        <button data-act="backward">Backward</button><button data-act="back">To back</button>
-        <button data-act="centerH">Center ↔</button><button data-act="centerV">Center ↕</button><button data-act="remove">Delete</button>
+        <button data-act="duplicate" data-ui>Duplicate</button><button data-act="front" data-ui>To front</button><button data-act="forward" data-ui>Forward</button>
+        <button data-act="backward" data-ui>Backward</button><button data-act="back" data-ui>To back</button>
+        <button data-act="centerH" data-ui>Center ↔</button><button data-act="centerV" data-ui>Center ↕</button><button data-act="remove" data-ui>Delete</button>
       </div>
       <div class="ed-footer">
-        <button id="edClose">Close</button><button id="edSaveCopy">Save as copy</button><button id="edSave" class="primary">Save</button>
+        <button id="edClose" data-ui>Close</button><button id="edSaveCopy" data-ui>Save as copy</button><button id="edSave" class="primary" data-ui>Save</button>
       </div>
     </aside>
   </section>
@@ -376,8 +374,8 @@
     </form>
   </section>
   <div id="flash"></div>
-  <div id="corner" role="button" title="Settings" aria-label="Settings">⚙️</div>
-  <div id="settingsHint" class="settings-hint" hidden>Set up your booth here, or press <kbd></kbd> <span>→</span></div>
+  <div id="corner" role="button" title="Settings" aria-label="Settings" data-ui-title="Settings" data-ui-label="Settings">⚙️</div>
+  <div id="settingsHint" class="settings-hint" hidden><span data-ui>Set up your booth here, or press</span> <kbd></kbd> <span>→</span></div>
   <div id="swapProgress" class="settings-hint" role="status" hidden></div>
   <div id="toast" role="status"></div>
 
@@ -390,112 +388,114 @@
 
   <dialog id="settings">
     <form id="settingsForm" method="dialog">
-      <div class="side"><h2>Settings</h2><nav id="settingsNav" aria-label="Settings sections"></nav><button type="button" id="updateNews" hidden></button></div>
+      <div class="side"><h2 data-ui>Settings</h2><nav id="settingsNav" aria-label="Settings sections" data-ui-label="Settings sections"></nav><button type="button" id="updateNews" hidden></button></div>
       <div class="grid">
-        <h3>Event</h3>
-        <label for="eventId">Event</label>
-        <div class="row"><select id="eventId"></select><button type="button" id="newEvent">New</button><button type="button" id="removeEvent">Remove</button></div>
+        <h3 data-ui>Event</h3>
+        <label for="eventId" data-ui>Event</label>
+        <div class="row"><select id="eventId"></select><button type="button" id="newEvent" data-ui>New</button><button type="button" id="removeEvent" data-ui>Remove</button></div>
         <span></span><p id="eventStats" class="hint"></p>
-        <label for="eventName">Event name</label><input id="eventName" name="eventName">
-        <label for="startTextInput">Start button text</label><input id="startTextInput" name="startText">
-        <label for="brandColor">Your colour</label><input id="brandColor" name="brandColor" type="color">
-        <span></span><p class="hint">The colour of the buttons on the guests' screens, and on the page a QR code opens on their phone.</p>
-        <label for="lang">Guests' language</label><select id="lang" name="lang"></select>
-        <span></span><p class="hint">What guests read on the booth's screens: the buttons, the hints and the countdown. Your own texts (the event's name, a start button text you typed) stay as you wrote them; these settings stay in English.</p>
-        <label for="attractDir">Start screen pictures (image folder)</label>
-        <div class="row"><input id="attractDir" name="attractDir" readonly placeholder="Optional: shown instead of the camera view"><button type="button" data-choose="attractDir">Choose…</button><button type="button" data-clear="attractDir">Clear</button></div>
-        <span></span><p class="hint">One picture is a background; several play as a slideshow until a guest starts.</p>
-        <label for="attractOwn">Show this event's photos on the start screen</label><input id="attractOwn" name="attractOwn" type="checkbox">
-        <span></span><p class="hint">The newest twelve play as a slideshow, after your own pictures if there are any. Every guest then sees earlier guests' photos: leave it off where that isn't wanted.</p>
-        <h3>Camera</h3>
-        <label for="cameraId">Camera</label><select id="cameraId" name="cameraId"></select>
-        <span></span><div><p id="cameraInfo" class="hint"></p><button type="button" id="testShot" hidden>Test shot</button><img id="testShotImg" alt="Test shot" hidden></div>
-        <label id="camPropsLabel" hidden>Camera settings</label>
+        <label for="eventName" data-ui>Event name</label><input id="eventName" name="eventName">
+        <label for="startTextInput" data-ui>Start button text</label><input id="startTextInput" name="startText">
+        <label for="brandColor" data-ui>Your colour</label><input id="brandColor" name="brandColor" type="color">
+        <span></span><p class="hint" data-ui>The colour of the buttons on the guests' screens, and on the page a QR code opens on their phone.</p>
+        <label for="lang" data-ui>Guests' language</label><select id="lang" name="lang"></select>
+        <span></span><p class="hint" data-ui>What guests read on the booth's screens: the buttons, the hints and the countdown. Your own texts (the event's name, a start button text you typed) stay as you wrote them.</p>
+        <label for="uiLang" data-ui>App language</label><select id="uiLang" name="uiLang"></select>
+        <span></span><p class="hint" data-ui>The language of the settings, the setup guide and the layout editor.</p>
+        <label for="attractDir" data-ui>Start screen pictures (image folder)</label>
+        <div class="row"><input id="attractDir" name="attractDir" readonly placeholder="Optional: shown instead of the camera view" data-ui-placeholder="Optional: shown instead of the camera view"><button type="button" data-choose="attractDir" data-ui>Choose…</button><button type="button" data-clear="attractDir" data-ui>Clear</button></div>
+        <span></span><p class="hint" data-ui>One picture is a background; several play as a slideshow until a guest starts.</p>
+        <label for="attractOwn" data-ui>Show this event's photos on the start screen</label><input id="attractOwn" name="attractOwn" type="checkbox">
+        <span></span><p class="hint" data-ui>The newest twelve play as a slideshow, after your own pictures if there are any. Every guest then sees earlier guests' photos: leave it off where that isn't wanted.</p>
+        <h3 data-ui>Camera</h3>
+        <label for="cameraId" data-ui>Camera</label><select id="cameraId" name="cameraId"></select>
+        <span></span><div><p id="cameraInfo" class="hint"></p><button type="button" id="testShot" hidden data-ui>Test shot</button><img id="testShotImg" alt="Test shot" hidden></div>
+        <label id="camPropsLabel" hidden data-ui>Camera settings</label>
         <div id="camProps" hidden>
           <div id="camPropList" class="cam-props"></div>
-          <div class="cam-actions"><button type="button" id="camAuto">Auto</button><button type="button" id="camMatch">Set exposure from test shots</button></div>
+          <div class="cam-actions"><button type="button" id="camAuto" data-ui>Auto</button><button type="button" id="camMatch" data-ui>Set exposure from test shots</button></div>
           <p id="camPropsNote" class="hint"></p>
         </div>
-        <span></span><details id="supportedCameras" class="hint"><summary>Cameras the booth controls over USB (beta): shutter, flash, full-resolution photos. Any other works as a webcam.</summary></details>
-        <label for="micId">Microphone (video messages)</label><select id="micId" name="micId"></select>
-        <label for="mirror">Mirror camera</label><input id="mirror" name="mirror" type="checkbox">
-        <h3>Photos</h3>
-        <label for="templateId">Layout</label>
-        <div class="row"><select id="templateId" name="templateId"></select><button type="button" id="import">Import…</button><button type="button" id="openEditor">Edit layouts…</button></div>
+        <span></span><details id="supportedCameras" class="hint"><summary data-ui>Cameras the booth controls over USB (beta): shutter, flash, full-resolution photos. Any other works as a webcam.</summary></details>
+        <label for="micId" data-ui>Microphone (video messages)</label><select id="micId" name="micId"></select>
+        <label for="mirror" data-ui>Mirror camera</label><input id="mirror" name="mirror" type="checkbox">
+        <h3 data-ui>Photos</h3>
+        <label for="templateId" data-ui>Layout</label>
+        <div class="row"><select id="templateId" name="templateId"></select><button type="button" id="import" data-ui>Import…</button><button type="button" id="openEditor" data-ui>Edit layouts…</button></div>
         <img id="preview" alt="Layout preview">
-        <label for="filter">Default look</label><select id="filter" name="filter"></select>
-        <label for="lutDir">Your looks (folder of .cube colour presets)</label>
-        <div class="row"><input id="lutDir" name="lutDir" readonly placeholder="Optional: film looks, brand colours"><button type="button" data-choose="lutDir">Choose…</button><button type="button" data-clear="lutDir">Clear</button></div>
-        <span></span><p class="hint">Each .cube file becomes a look for photos, named after the file. Save, and they join the list above.</p>
-        <label for="enhance">Auto-enhance photos</label><input id="enhance" name="enhance" type="checkbox">
-        <label for="glam">Glam (skin smoothing)</label><select id="glam" name="glam"><option value="off">Off</option><option value="light">Light</option><option value="strong">Strong</option></select>
-        <label for="background">Default background</label><select id="background" name="background"><option value="none">Original</option><option value="blur">Blur</option><option value="studio">Studio gray</option><option value="white">Studio white</option><option value="night">Night</option><option value="sunset">Sunset</option><option value="img:0">First of your backgrounds</option></select>
-        <label for="greenScreen">Green screen behind guests</label><input id="greenScreen" name="greenScreen" type="checkbox">
-        <label for="chromaTolerance">Green screen tolerance</label><input id="chromaTolerance" name="chromaTolerance" type="range" min="1" max="100">
-        <label for="noBlink">Pick the frame without blinks</label><input id="noBlink" name="noBlink" type="checkbox">
-        <label for="countdown">Countdown (s)</label><input id="countdown" name="countdown" type="number" min="0" max="10">
-        <label for="betweenShots">Pause between photos (s)</label><input id="betweenShots" name="betweenShots" type="number" min="0" max="10">
-        <label for="reviewSeconds">Finish after no touch for (s)</label><input id="reviewSeconds" name="reviewSeconds" type="number" min="3" max="300">
-        <label for="outputDir">Save photos to</label>
-        <div class="row"><input id="outputDir" name="outputDir" readonly><button type="button" id="choose">Choose…</button></div>
-        <h3>Guests can make</h3>
-        <label for="modePhoto">📸 Photos</label><input id="modePhoto" name="modePhoto" type="checkbox">
-        <label for="modeBoomerang">🔁 Boomerangs</label><input id="modeBoomerang" name="modeBoomerang" type="checkbox">
-        <label for="modeVideo">🎬 Video messages, with sound</label><input id="modeVideo" name="modeVideo" type="checkbox">
-        <label for="videoSeconds">Video length (s)</label><input id="videoSeconds" name="videoSeconds" type="number" min="3" max="60">
-        <h3>Guest tools</h3>
-        <label for="guestLooks">Guests pick a look</label><input id="guestLooks" name="guestLooks" type="checkbox">
-        <label for="guestRetake">Guests retake a single photo</label><input id="guestRetake" name="guestRetake" type="checkbox">
-        <label for="guestBackgrounds">Guests change the background</label><input id="guestBackgrounds" name="guestBackgrounds" type="checkbox">
-        <label for="backgroundDir">Your backgrounds (image folder)</label>
-        <div class="row"><input id="backgroundDir" name="backgroundDir" readonly placeholder="Optional: venue, brand or theme images"><button type="button" data-choose="backgroundDir">Choose…</button><button type="button" data-clear="backgroundDir">Clear</button></div>
-        <label for="guestStickers">Guests add stickers</label><input id="guestStickers" name="guestStickers" type="checkbox">
-        <label for="stickerDir">Your stickers (PNG folder)</label>
-        <div class="row"><input id="stickerDir" name="stickerDir" readonly placeholder="Optional: logos, hashtags, props"><button type="button" data-choose="stickerDir">Choose…</button><button type="button" data-clear="stickerDir">Clear</button></div>
-        <label for="guestDraw">Guests draw and sign on their photos</label><input id="guestDraw" name="guestDraw" type="checkbox">
-        <label for="localShare">Guests get their photo on their phone (QR code, same Wi-Fi)</label><input id="localShare" name="localShare" type="checkbox">
+        <label for="filter" data-ui>Default look</label><select id="filter" name="filter"></select>
+        <label for="lutDir" data-ui>Your looks (folder of .cube colour presets)</label>
+        <div class="row"><input id="lutDir" name="lutDir" readonly placeholder="Optional: film looks, brand colours" data-ui-placeholder="Optional: film looks, brand colours"><button type="button" data-choose="lutDir" data-ui>Choose…</button><button type="button" data-clear="lutDir" data-ui>Clear</button></div>
+        <span></span><p class="hint" data-ui>Each .cube file becomes a look for photos, named after the file. Save, and they join the list above.</p>
+        <label for="enhance" data-ui>Auto-enhance photos</label><input id="enhance" name="enhance" type="checkbox">
+        <label for="glam" data-ui>Glam (skin smoothing)</label><select id="glam" name="glam"><option value="off" data-ui>Off</option><option value="light" data-ui>Light</option><option value="strong" data-ui>Strong</option></select>
+        <label for="background" data-ui>Default background</label><select id="background" name="background"><option value="none" data-ui>Original</option><option value="blur" data-ui>Blur</option><option value="studio" data-ui>Studio gray</option><option value="white" data-ui>Studio white</option><option value="night" data-ui>Night</option><option value="sunset" data-ui>Sunset</option><option value="img:0" data-ui>First of your backgrounds</option></select>
+        <label for="greenScreen" data-ui>Green screen behind guests</label><input id="greenScreen" name="greenScreen" type="checkbox">
+        <label for="chromaTolerance" data-ui>Green screen tolerance</label><input id="chromaTolerance" name="chromaTolerance" type="range" min="1" max="100">
+        <label for="noBlink" data-ui>Pick the frame without blinks</label><input id="noBlink" name="noBlink" type="checkbox">
+        <label for="countdown" data-ui>Countdown (s)</label><input id="countdown" name="countdown" type="number" min="0" max="10">
+        <label for="betweenShots" data-ui>Pause between photos (s)</label><input id="betweenShots" name="betweenShots" type="number" min="0" max="10">
+        <label for="reviewSeconds" data-ui>Finish after no touch for (s)</label><input id="reviewSeconds" name="reviewSeconds" type="number" min="3" max="300">
+        <label for="outputDir" data-ui>Save photos to</label>
+        <div class="row"><input id="outputDir" name="outputDir" readonly><button type="button" id="choose" data-ui>Choose…</button></div>
+        <h3 data-ui>Guests can make</h3>
+        <label for="modePhoto" data-ui>📸 Photos</label><input id="modePhoto" name="modePhoto" type="checkbox">
+        <label for="modeBoomerang" data-ui>🔁 Boomerangs</label><input id="modeBoomerang" name="modeBoomerang" type="checkbox">
+        <label for="modeVideo" data-ui>🎬 Video messages, with sound</label><input id="modeVideo" name="modeVideo" type="checkbox">
+        <label for="videoSeconds" data-ui>Video length (s)</label><input id="videoSeconds" name="videoSeconds" type="number" min="3" max="60">
+        <h3 data-ui>Guest tools</h3>
+        <label for="guestLooks" data-ui>Guests pick a look</label><input id="guestLooks" name="guestLooks" type="checkbox">
+        <label for="guestRetake" data-ui>Guests retake a single photo</label><input id="guestRetake" name="guestRetake" type="checkbox">
+        <label for="guestBackgrounds" data-ui>Guests change the background</label><input id="guestBackgrounds" name="guestBackgrounds" type="checkbox">
+        <label for="backgroundDir" data-ui>Your backgrounds (image folder)</label>
+        <div class="row"><input id="backgroundDir" name="backgroundDir" readonly placeholder="Optional: venue, brand or theme images" data-ui-placeholder="Optional: venue, brand or theme images"><button type="button" data-choose="backgroundDir" data-ui>Choose…</button><button type="button" data-clear="backgroundDir" data-ui>Clear</button></div>
+        <label for="guestStickers" data-ui>Guests add stickers</label><input id="guestStickers" name="guestStickers" type="checkbox">
+        <label for="stickerDir" data-ui>Your stickers (PNG folder)</label>
+        <div class="row"><input id="stickerDir" name="stickerDir" readonly placeholder="Optional: logos, hashtags, props" data-ui-placeholder="Optional: logos, hashtags, props"><button type="button" data-choose="stickerDir" data-ui>Choose…</button><button type="button" data-clear="stickerDir" data-ui>Clear</button></div>
+        <label for="guestDraw" data-ui>Guests draw and sign on their photos</label><input id="guestDraw" name="guestDraw" type="checkbox">
+        <label for="localShare" data-ui>Guests get their photo on their phone (QR code, same Wi-Fi)</label><input id="localShare" name="localShare" type="checkbox">
         <span></span><p id="shareStatus" class="hint"></p>
-        <h3>Guest details</h3>
-        <p class="hint span">A short form on the booth's screen: who your guests are, and one question of yours. Guests can always skip it. What they send is saved as <code>guests.csv</code> in the event's photos folder (<b>Open photos</b>), which opens in any spreadsheet.</p>
-        <label for="guestForm">Ask guests</label><select id="guestForm" name="guestForm"><option value="off">Not at all</option><option value="before">Before their photos</option><option value="after">After their photos, when they tap Done</option></select>
-        <label for="formName">Their name</label><input id="formName" name="formName" type="checkbox">
-        <label for="formEmail">Their email address</label><input id="formEmail" name="formEmail" type="checkbox">
-        <label for="formConsent">What they agree to</label><input id="formConsent" name="formConsent" maxlength="200">
-        <span></span><p class="hint">Shown with a box to tick under the email field: an address is only saved with the tick, together with this sentence. Say here what you will use it for; the law in most countries wants that.</p>
-        <label for="formQuestion">Your question</label><input id="formQuestion" name="formQuestion" maxlength="120" placeholder="Optional: How do you know the couple?">
-        <label for="formChoices">Answers to pick from</label><input id="formChoices" name="formChoices" maxlength="300" placeholder="Optional, separated by commas: Bride, Groom, Work. Empty: guests type an answer">
-        <h3>Face swap</h3>
-        <p class="hint span">Guests put their faces into your scenes: film posters, characters, magazine covers, any picture with a face in it. After their photos, they pick a scene on the editing screen and their face replaces the one in it.</p>
-        <label for="guestSwap">Offer face swap to guests</label><input id="guestSwap" name="guestSwap" type="checkbox">
-        <label for="swapDir">1. Your scenes (a folder of pictures)</label>
-        <div class="row"><input id="swapDir" name="swapDir" readonly placeholder="Not chosen yet"><button type="button" data-choose="swapDir">Choose…</button><button type="button" data-clear="swapDir">Clear</button></div>
-        <label>2. Face swap models</label><div class="row"><p id="swapStatus" class="hint"></p><button type="button" id="swapGet">Download now</button></div>
-        <label for="swapLive">Also live: guests pick a character on the start screen and become it on camera</label><input id="swapLive" name="swapLive" type="checkbox">
+        <h3 data-ui>Guest details</h3>
+        <p class="hint span"><span data-ui>A short form on the booth's screen: who your guests are, and one question of yours. Guests can always skip it. What they send is saved as</span> <code>guests.csv</code> <span data-ui>in the event's photos folder (</span><b data-ui>Open photos</b><span data-ui>), which opens in any spreadsheet.</span></p>
+        <label for="guestForm" data-ui>Ask guests</label><select id="guestForm" name="guestForm"><option value="off" data-ui>Not at all</option><option value="before" data-ui>Before their photos</option><option value="after" data-ui>After their photos, when they tap Done</option></select>
+        <label for="formName" data-ui>Their name</label><input id="formName" name="formName" type="checkbox">
+        <label for="formEmail" data-ui>Their email address</label><input id="formEmail" name="formEmail" type="checkbox">
+        <label for="formConsent" data-ui>What they agree to</label><input id="formConsent" name="formConsent" maxlength="200">
+        <span></span><p class="hint" data-ui>Shown with a box to tick under the email field: an address is only saved with the tick, together with this sentence. Say here what you will use it for; the law in most countries wants that.</p>
+        <label for="formQuestion" data-ui>Your question</label><input id="formQuestion" name="formQuestion" maxlength="120" placeholder="Optional: How do you know the couple?" data-ui-placeholder="Optional: How do you know the couple?">
+        <label for="formChoices" data-ui>Answers to pick from</label><input id="formChoices" name="formChoices" maxlength="300" placeholder="Optional, separated by commas: Bride, Groom, Work. Empty: guests type an answer" data-ui-placeholder="Optional, separated by commas: Bride, Groom, Work. Empty: guests type an answer">
+        <h3 data-ui>Face swap</h3>
+        <p class="hint span" data-ui>Guests put their faces into your scenes: film posters, characters, magazine covers, any picture with a face in it. After their photos, they pick a scene on the editing screen and their face replaces the one in it.</p>
+        <label for="guestSwap" data-ui>Offer face swap to guests</label><input id="guestSwap" name="guestSwap" type="checkbox">
+        <label for="swapDir" data-ui>1. Your scenes (a folder of pictures)</label>
+        <div class="row"><input id="swapDir" name="swapDir" readonly placeholder="Not chosen yet" data-ui-placeholder="Not chosen yet"><button type="button" data-choose="swapDir" data-ui>Choose…</button><button type="button" data-clear="swapDir" data-ui>Clear</button></div>
+        <label data-ui>2. Face swap models</label><div class="row"><p id="swapStatus" class="hint"></p><button type="button" id="swapGet" data-ui>Download now</button></div>
+        <label for="swapLive" data-ui>Also live: guests pick a character on the start screen and become it on camera</label><input id="swapLive" name="swapLive" type="checkbox">
         <span></span><p id="swapState" class="hint"></p>
-        <h3>Printing</h3>
-        <label for="printer">Printer</label><select id="printer" name="printer"></select>
-        <label for="copies">Copies</label><input id="copies" name="copies" type="number" min="1" max="10">
-        <label for="autoPrint">Print automatically</label><input id="autoPrint" name="autoPrint" type="checkbox">
-        <label for="print2up">Print strips 2-up (4×6)</label><input id="print2up" name="print2up" type="checkbox">
-        <h3>Admin</h3>
-        <p class="hint span">Everything in this panel is for you, not your guests. At an event, lock it with a PIN and fill the screen.</p>
-        <label for="pin">Settings PIN</label><input id="pin" name="pin" type="password" inputmode="numeric" placeholder="Leave empty for no PIN" autocomplete="off">
-        <label for="kiosk">Fullscreen kiosk</label><input id="kiosk" name="kiosk" type="checkbox">
-        <h3>About</h3>
-        <label>Version</label><div class="row"><span id="version"></span><button type="button" id="updateNow" hidden>Restart and update</button><button type="button" id="updateCheck" hidden>Look now</button></div>
+        <h3 data-ui>Printing</h3>
+        <label for="printer" data-ui>Printer</label><select id="printer" name="printer"></select>
+        <label for="copies" data-ui>Copies</label><input id="copies" name="copies" type="number" min="1" max="10">
+        <label for="autoPrint" data-ui>Print automatically</label><input id="autoPrint" name="autoPrint" type="checkbox">
+        <label for="print2up" data-ui>Print strips 2-up (4×6)</label><input id="print2up" name="print2up" type="checkbox">
+        <h3 data-ui>Admin</h3>
+        <p class="hint span" data-ui>Everything in this panel is for you, not your guests. At an event, lock it with a PIN and fill the screen.</p>
+        <label for="pin" data-ui>Settings PIN</label><input id="pin" name="pin" type="password" inputmode="numeric" placeholder="Leave empty for no PIN" data-ui-placeholder="Leave empty for no PIN" autocomplete="off">
+        <label for="kiosk" data-ui>Fullscreen kiosk</label><input id="kiosk" name="kiosk" type="checkbox">
+        <h3 data-ui>About</h3>
+        <label data-ui>Version</label><div class="row"><span id="version"></span><button type="button" id="updateNow" hidden data-ui>Restart and update</button><button type="button" id="updateCheck" hidden data-ui>Look now</button></div>
         <span></span><p id="updateStatus" class="hint"></p>
-        <label for="autoInstall">Install new versions automatically</label><input id="autoInstall" name="autoInstall" type="checkbox">
-        <span></span><p class="hint">Off: the app asks every few hours whether there is a new version, tells you here, and you start the update when it suits you. On: it also downloads the new version by itself and installs it when nobody is using the booth.</p>
-        <label>Source and help</label><div><button type="button" id="repoLink">github.com/robert-schmidt/open-photo-booth ↗</button></div>
-        <label>Looking for more?</label><div><button type="button" id="moreLink">Try Boothini ↗</button></div>
-        <span></span><p class="hint">Boothini is this booth with online extras: AI magic that turns guests' photos into pop art, anime or an oil painting, and photos to phones from anywhere, by QR code, by email and on an event gallery page. That app is free too: credits pay for the online extras, only when you use them.</p>
+        <label for="autoInstall" data-ui>Install new versions automatically</label><input id="autoInstall" name="autoInstall" type="checkbox">
+        <span></span><p class="hint" data-ui>Off: the app asks every few hours whether there is a new version, tells you here, and you start the update when it suits you. On: it also downloads the new version by itself and installs it when nobody is using the booth.</p>
+        <label data-ui>Source and help</label><div><button type="button" id="repoLink">github.com/robert-schmidt/open-photo-booth ↗</button></div>
+        <label data-ui>Looking for more?</label><div><button type="button" id="moreLink" data-ui>Try Boothini ↗</button></div>
+        <span></span><p class="hint" data-ui>Boothini is this booth with online extras: AI magic that turns guests' photos into pop art, anime or an oil painting, and photos to phones from anywhere, by QR code, by email and on an event gallery page. That app is free too: credits pay for the online extras, only when you use them.</p>
       </div>
       <div class="footer">
-        <button type="button" id="openFolder">Open photos</button>
-        <button type="button" id="quit">Quit</button>
+        <button type="button" id="openFolder" data-ui>Open photos</button>
+        <button type="button" id="quit" data-ui>Quit</button>
         <span class="spacer"></span>
-        <button type="button" id="cancelSettings">Cancel</button>
-        <button value="save" class="primary">Save</button>
+        <button type="button" id="cancelSettings" data-ui>Cancel</button>
+        <button value="save" class="primary" data-ui>Save</button>
       </div>
     </form>
   </dialog>
@@ -503,34 +503,34 @@
   <dialog id="setup" class="setup">
     <div class="setup-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <section>
-      <h2>Let's set up your booth</h2>
-      <p class="sub">What's the event called? It shows on the start screen and on the prints.</p>
-      <input id="setupName" maxlength="80" placeholder="Anna &amp; Ben's wedding" autocomplete="off" aria-label="Event name">
+      <h2 data-ui>Let's set up your booth</h2>
+      <p class="sub" data-ui>What's the event called? It shows on the start screen and on the prints.</p>
+      <input id="setupName" maxlength="80" placeholder="Anna &amp; Ben's wedding" data-ui-placeholder="Anna & Ben's wedding" autocomplete="off" aria-label="Event name" data-ui-label="Event name">
     </section>
     <section hidden>
-      <h2>Pick a layout</h2>
-      <p class="sub">You can design your own later, in the settings.</p>
+      <h2 data-ui>Pick a layout</h2>
+      <p class="sub" data-ui>You can design your own later, in the settings.</p>
       <div id="setupLayouts" class="setup-layouts"></div>
     </section>
     <section hidden>
-      <h2>What can guests do?</h2>
+      <h2 data-ui>What can guests do?</h2>
       <div id="setupTools" class="setup-tools"></div>
     </section>
     <section hidden>
-      <h2>Your booth is ready 🎉</h2>
-      <p class="sub">Change anything later in the settings: tap ⚙️ in the top-right corner of the start screen, or press <kbd id="setupKey"></kbd>. That's also where your camera, printer, layouts and backgrounds are.</p>
+      <h2 data-ui>Your booth is ready 🎉</h2>
+      <p class="sub"><span data-ui>Change anything later in the settings: tap ⚙️ in the top-right corner of the start screen, or press</span> <kbd id="setupKey"></kbd><span data-ui>. That's also where your camera, printer, layouts and backgrounds are.</span></p>
       <div id="setupLock">
-        <p class="sub">Guests can tap ⚙️ too. A PIN keeps them out:</p>
-        <input id="setupPin" type="password" inputmode="numeric" placeholder="Settings PIN (optional)" autocomplete="off" aria-label="Settings PIN">
+        <p class="sub" data-ui>Guests can tap ⚙️ too. A PIN keeps them out:</p>
+        <input id="setupPin" type="password" inputmode="numeric" placeholder="Settings PIN (optional)" data-ui-placeholder="Settings PIN (optional)" autocomplete="off" aria-label="Settings PIN" data-ui-label="Settings PIN">
       </div>
     </section>
-    <div class="footer"><button type="button" id="setupBack">Back</button><span class="spacer"></span><button type="button" id="setupMore" hidden>All settings</button><button type="button" id="setupNext" class="primary">Next</button></div>
+    <div class="footer"><button type="button" id="setupBack" data-ui>Back</button><span class="spacer"></span><button type="button" id="setupMore" hidden data-ui>All settings</button><button type="button" id="setupNext" class="primary" data-ui>Next</button></div>
   </dialog>
   <dialog id="pinDialog">
     <form id="pinForm" method="dialog">
-      <h2>Enter PIN</h2>
+      <h2 data-ui>Enter PIN</h2>
       <input id="pinInput" type="password" inputmode="numeric" autocomplete="off">
-      <div class="footer"><span class="spacer"></span><button type="button" id="pinCancel">Cancel</button><button value="ok" class="primary">OK</button></div>
+      <div class="footer"><span class="spacer"></span><button type="button" id="pinCancel" data-ui>Cancel</button><button value="ok" class="primary" data-ui>OK</button></div>
     </form>
   </dialog>
 

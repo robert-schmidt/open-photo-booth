@@ -78,7 +78,7 @@ Open Photo Booth is the opposite:
 | **Stickers and props** | Emoji and your own PNGs, moved, resized and turned with fingers; glasses, hats and crowns land on every face |
 | **Face swap** | Guests put their faces into your scenes (posters, characters, covers), or become a character live on the start screen. Runs on the booth, after a one-time download of its models, see [Face swap](#face-swap) |
 | **Camera control** | Recent Sony and Nikon Z cameras over USB (beta): live view, the camera's own shutter and flash, full-resolution files. On macOS, Canon EOS, Nikon DSLRs and older bodies too, through libgphoto2 (experimental) |
-| **Languages** | The guests' screens in English, German, French, Spanish, Italian or Romanian, chosen per event |
+| **Languages** | The guests' screens in English, German, French, Spanish, Italian or Romanian, chosen per event; the settings, setup guide and layout editor in English or Spanish, chosen for the booth |
 | **Guest details** | An optional short form before or after the photos: name, email and a question of yours, saved as a spreadsheet file per event |
 | **Multi-shot sessions** | The layout decides how many photos are taken (1–N), with a pause between shots |
 | **Layouts** | Classic 2×6 strip, two-photo strip (2 photos), postcard (1 large + 3 small), grid of four and single photo, plus your own |
@@ -153,7 +153,8 @@ Open settings with the **⚙️ in the top-right corner of the start screen** or
 | **Event name** | Shown on the start screen, used for `{event}` in layouts and in the name of this event's photo folder |
 | **Start button text** | The text on the start button ("Touch to start", "Tap for photos!", in any language) |
 | **Your colour** | The colour of the buttons on the guests' screens and on the page a QR code opens on their phone, per event |
-| **Guests' language** | The guests' screens in English, German, French, Spanish, Italian or Romanian, per event: buttons, hints, the countdown texts and the page a QR code opens on a phone. Your own texts stay as typed, and the settings stay in English. |
+| **Guests' language** | The guests' screens in English, German, French, Spanish, Italian or Romanian, per event: buttons, hints, the countdown texts and the page a QR code opens on a phone. Your own texts stay as typed. |
+| **App language** | The operator's screens (settings, setup guide and layout editor) in English or Español, for this booth. It doesn't change the event's **Guests' language**. |
 | **Guest details** | A short form on the booth's screen, before or after the photos: a name, an email address and one question of yours, typed or picked from your answers. It has its own on-screen keyboard, guests can always skip it, and an email address is only kept with a tick under the sentence you wrote for it. Everything goes to `guests.csv` in the event's photos folder, ready for a spreadsheet. |
 | **Start screen pictures** | A folder of images shown on the start screen in place of the camera view: one is a background, several play as a slideshow until a guest starts. (Not with live face swap characters, where guests need to see themselves) |
 | **Camera** | Which camera to use. A camera the booth controls is marked *controlled over USB*; the line below says what the camera in use delivers, and **Test shot** takes one photo with it |
@@ -461,7 +462,7 @@ The app is deliberately small and dependency-free at runtime:
 | `events.js`, `events-ui.js` | Events: each one's settings, folder and session log (main process), and the picker in the settings |
 | `setup.js` | The setup guide |
 | `review.js` | The editing screen: looks, retake, backgrounds, face swap, stickers and props, drawing, the share sheet |
-| `i18n.js` | The guests' texts in the other languages, and the three small functions that put them on the page |
+| `i18n.js` | The guests' texts and the operator's English/Spanish texts, and the functions that put them on the page |
 | `guests.js` | The guest details form and its on-screen keyboard (its rows go to `guests.csv` through `events.js`) |
 | `local-share.js` | Main process: the web server that hands photos to phones on the local network (its links are kept in `shares.json`, so they outlive a restart) |
 | `update.js`, `update-ui.js` | Updates: the check, and the download when the operator starts it or has automatic installing on (main process); their lines in the settings |

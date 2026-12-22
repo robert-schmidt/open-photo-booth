@@ -1,4 +1,4 @@
-/* global booth, $, settings: writable, templates, compose, placeholderShots, loadTemplates */
+/* global booth, $, settings: writable, templates, compose, placeholderShots, loadTemplates, trUI */
 // The setup guide. On first launch and for each new event, a
 // few steps name the event, pick its layout and choose what guests can do. All of it stays in the settings too.
 // open() resolves once it's closed, with whether the operator asked for the settings next (More settings).
@@ -18,7 +18,7 @@ const Setup = (() => {
     dialog.querySelectorAll('.setup-dots i').forEach((d, k) => d.classList.toggle('on', k <= i))
     $('#setupBack').hidden = i === 0
     $('#setupMore').hidden = i < STEPS.length - 1
-    $('#setupNext').textContent = i < STEPS.length - 1 ? 'Next' : 'Start the booth'
+    $('#setupNext').textContent = i < STEPS.length - 1 ? trUI('Next') : trUI('Start the booth')
   }
 
   function layouts() {
@@ -26,26 +26,26 @@ const Setup = (() => {
       const b = document.createElement('button')
       b.type = 'button'
       b.className = 'look' + (t.id === draft.templateId ? ' on' : '')
-      b.append(Object.assign(new Image(), { src: compose(placeholderShots(t.shots), t, { filter: 'none' }).toDataURL('image/jpeg', 0.7), alt: '' }), `${t.name} · ${t.shots} photo${t.shots > 1 ? 's' : ''}`)
+      b.append(Object.assign(new Image(), { src: compose(placeholderShots(t.shots), t, { filter: 'none' }).toDataURL('image/jpeg', 0.7), alt: '' }), `${t.builtin ? trUI(t.name) : t.name} · ${trUI(t.shots === 1 ? '{n} photo' : '{n} photos', { n: t.shots })}`)
       b.onclick = () => { draft.templateId = t.id; layouts() }
       return b
     }))
   }
 
   function tools() {
-    $('#setupTools').replaceChildren(...TOOLS.flatMap(([title, items]) => [Object.assign(document.createElement('h3'), { textContent: title }), ...items.flatMap(([key, label]) => {
+    $('#setupTools').replaceChildren(...TOOLS.flatMap(([title, items]) => [Object.assign(document.createElement('h3'), { textContent: trUI(title) }), ...items.flatMap(([key, label]) => {
       const row = Object.assign(document.createElement('label'), { className: 'setup-tool' })
       const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: !!draft[key] })
       box.onchange = () => { draft[key] = box.checked; tools() }
-      row.append(Object.assign(document.createElement('span'), { textContent: label }))
+      row.append(Object.assign(document.createElement('span'), { textContent: trUI(label) }))
       if (key === 'guestSwap' && draft.guestSwap) {
-        const pick = Object.assign(document.createElement('button'), { type: 'button', textContent: draft.swapDir ? 'Scenes chosen ✓' : 'Choose scenes…' })
+        const pick = Object.assign(document.createElement('button'), { type: 'button', textContent: draft.swapDir ? trUI('Scenes chosen ✓') : trUI('Choose scenes…') })
         pick.onclick = async e => { e.preventDefault(); draft.swapDir = (await booth.chooseFolder()) || draft.swapDir; tools() }
         row.append(pick)
       }
       row.append(box)
       const note = key === 'guestSwap' && draft.guestSwap && !settings.swapReady
-      return note ? [row, Object.assign(document.createElement('p'), { className: 'hint', textContent: 'Face swap downloads its models once, when you finish this guide: about 450 to 700 MB, so the booth needs internet this one time. The start screen shows the progress.' })] : [row]
+      return note ? [row, Object.assign(document.createElement('p'), { className: 'hint', textContent: trUI('Face swap downloads its models once, when you finish this guide: about 450 to 700 MB, so the booth needs internet this one time. The start screen shows the progress.') })] : [row]
     })]))
   }
 

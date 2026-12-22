@@ -1,4 +1,4 @@
-/* global tr, translatePage, LANGS, booth, Layout, Events, Review, AI, Capture, Setup, Camera, CAMERAS, Enhance, FX */
+/* global tr, trUI, translatePage, translateUI, LANGS, UI_LANGS, booth, Layout, Events, Review, AI, Capture, Setup, Camera, CAMERAS, Enhance, FX */
 const $ = s => document.querySelector(s)
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const FILTERS = {
@@ -10,7 +10,8 @@ const FILTERS = {
   fade: ['Faded', 'contrast(.85) brightness(1.1) saturate(.7)'],
 }
 const video = $('#video'), form = $('#settingsForm')
-for (const c of CAMERAS) $('#supportedCameras').append(Object.assign(document.createElement('p'), { textContent: `${c.maker}: ${[c.models.join(', '), c.note].filter(Boolean).join('. ')}` }))
+const renderCameras = () => $('#supportedCameras').replaceChildren(...CAMERAS.map(c => Object.assign(document.createElement('p'), { textContent: `${c.maker}: ${[c.models.join(', '), trUI(c.note)].filter(Boolean).join('. ')}` })))
+renderCameras()
 let settings, templates = [], template, assets = {}, stream, current, lutDir, slideTimer, slideRun = 0
 const CAMERA_TERMS = `Before the booth controls your camera:
 
@@ -41,7 +42,7 @@ async function startCamera() {
   stream = await Camera.open(settings.cameraId)
   video.srcObject = stream
   video.classList.toggle('mirror', settings.mirror)
-  if (!stream) toast('No camera found. Tap ⚙️ in the top-right corner to open settings.')
+  if (!stream) toast(trUI('No camera found. Tap ⚙️ in the top-right corner to open settings.'))
 }
 
 // Parses every template and preloads their images into assets[templateId][src].
@@ -62,6 +63,9 @@ async function applySettings() {
   $('#eventTitle').textContent = settings.eventName
   document.documentElement.style.setProperty('--accent', settings.brandColor)
   translatePage(settings.lang)
+  translateUI(settings.uiLang)
+  renderCameras()
+  if (typeof Update !== 'undefined') Update.set({})
   $('#startText').textContent = tr(settings.startText) // "Touch to start" follows the language; a text of the operator's own stays
   await loadTemplates()
   if (lutDir !== settings.lutDir) FX.luts(await booth.listLuts()) // read again when the event's looks folder changes
@@ -303,7 +307,8 @@ async function printCurrent() {
 }
 
 // Settings
-const fillTemplates = () => fill(form.templateId, templates.map(t => [t.id, `${t.name} (${t.shots} photo${t.shots > 1 ? 's' : ''})`]))
+const photoCount = n => trUI(n === 1 ? '{n} photo' : '{n} photos', { n })
+const fillTemplates = () => fill(form.templateId, templates.map(t => [t.id, `${t.builtin ? trUI(t.name) : t.name} (${photoCount(t.shots)})`]))
 function updatePreview() {
   const t = templates.find(t => t.id === form.templateId.value)
   if (t) $('#preview').src = compose(placeholderShots(t.shots), t, { filter: form.filter.value }).toDataURL('image/jpeg', 0.85)
@@ -341,22 +346,23 @@ const SECTION_ICONS = {
 const COG = ['#6e7480', '<circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>']
 let section // the heading of the section on show
 function showSection(name = section) {
-  const grid = $('#settingsForm .grid'), nav = $('#settingsNav'), heads = [...grid.querySelectorAll(':scope > h3')].map(h => h.textContent)
+  const grid = $('#settingsForm .grid'), nav = $('#settingsNav'), headings = [...grid.querySelectorAll(':scope > h3')]
+  const key = h => h.dataset.ui || h.textContent, heads = headings.map(key)
   const was = section, focused = nav.contains(document.activeElement)
-  section = heads.includes(name) ? name : heads[0]
+  section = heads.includes(name) ? name : headings.find(h => h.textContent === name) ? headings.find(h => h.textContent === name).dataset.ui : heads[0]
   let under
   for (const el of grid.children) {
-    if (el.tagName === 'H3') under = el.textContent
+    if (el.tagName === 'H3') under = key(el)
     el.classList.toggle('sec-off', under !== section)
   }
-  nav.replaceChildren(...heads.map(h => {
-    const [color, outline] = SECTION_ICONS[h] || COG, b = document.createElement('button')
+  nav.replaceChildren(...headings.map(h => {
+    const label = h.textContent, [color, outline] = SECTION_ICONS[key(h)] || COG, b = document.createElement('button')
     b.type = 'button'
     b.innerHTML = `<i><svg viewBox="0 0 24 24" aria-hidden="true">${outline}</svg></i>`
     b.firstChild.style.background = `linear-gradient(${color}, color-mix(in srgb, ${color} 78%, #000))`
-    b.append(h)
-    if (h === section) b.setAttribute('aria-current', 'true')
-    b.onclick = () => showSection(h)
+    b.append(label)
+    if (key(h) === section) b.setAttribute('aria-current', 'true')
+    b.onclick = () => showSection(key(h))
     return b
   }))
   if (focused) nav.querySelector('[aria-current]').focus()
@@ -366,7 +372,7 @@ function showSection(name = section) {
 function showSetting(el) {
   let h = el.closest('#settingsForm .grid > *')
   while (h && h.tagName !== 'H3') h = h.previousElementSibling
-  if (h) showSection(h.textContent)
+  if (h) showSection(h.dataset.ui || h.textContent)
 }
 $('#settingsForm').addEventListener('invalid', e => showSetting(e.target), true)
 
@@ -376,16 +382,17 @@ async function openSettings() {
   await Events.fillSettings()
   // The camera list can take a second or two (the first question to a controlled camera): the panel doesn't wait for it.
   const cameras = Camera.list()
-  fill(form.cameraId, [['', 'Default camera'], ...(settings.cameraId ? [[settings.cameraId, 'Looking for cameras…']] : [])])
-  cameras.then(list => { fill(form.cameraId, [['', 'Default camera'], ...list]); form.cameraId.value = settings.cameraId })
+  fill(form.cameraId, [['', trUI('Default camera')], ...(settings.cameraId ? [[settings.cameraId, trUI('Looking for cameras…')]] : [])])
+  cameras.then(list => { fill(form.cameraId, [['', trUI('Default camera')], ...list]); form.cameraId.value = settings.cameraId })
   $('#cameraInfo').textContent = await Camera.info()
   $('#testShot').hidden = !Camera.controlled()
   $('#testShotImg').hidden = true
   fillCamProps() // not waited for: a camera may take a moment to say what it offers
   fillTemplates()
-  fill(form.filter, Object.entries(FILTERS).map(([k, [label]]) => [k, label]))
+  fill(form.filter, Object.entries(FILTERS).map(([k, [label]]) => [k, trUI(label)]))
   fill(form.lang, Object.entries(LANGS))
-  fill(form.printer, [['', 'Ask each time (print dialog)'], ...(await booth.listPrinters()).map(p => [p.name, p.displayName || p.name])])
+  fill(form.uiLang, Object.entries(UI_LANGS))
+  fill(form.printer, [['', trUI('Ask each time (print dialog)')], ...(await booth.listPrinters()).map(p => [p.name, p.displayName || p.name])])
   for (const el of form.elements) if (el.name in settings) el[el.type === 'checkbox' ? 'checked' : 'value'] = settings[el.name]
   updatePreview()
   shareStatus()
@@ -398,7 +405,7 @@ async function openSettings() {
 const SHARE_HELP = "Guests scan a QR code on the booth and get their photo from this computer: nothing goes online. Their phones must be on the same Wi-Fi as it (a venue's guest Wi-Fi often keeps devices apart: your own router or this computer's hotspot always works). The links work while the app is open."
 async function shareStatus() {
   const on = form.localShare.checked && settings.localShare, base = on && await booth.shareLocal() // not before it's saved: nothing listens yet
-  $('#shareStatus').textContent = SHARE_HELP + (!on ? '' : base ? ` Right now phones reach the booth at ${new URL(base).host}.` : " This computer isn't on a network right now: guests see the Share button once it is.")
+  $('#shareStatus').textContent = trUI(SHARE_HELP) + (!on ? '' : base ? ` ${trUI('Right now phones reach the booth at {host}.', { host: new URL(base).host })}` : ` ${trUI("This computer isn't on a network right now: guests see the Share button once it is.")}`)
 }
 form.localShare.onchange = shareStatus
 
@@ -412,7 +419,7 @@ async function saveForm() {
   let agreed = true
   try { agreed = !!localStorage.getItem('cameraTerms') } catch {}
   if (next.cameraId.startsWith('tether:') && !agreed) {
-    if (await booth.confirm(CAMERA_TERMS)) { try { localStorage.setItem('cameraTerms', '1') } catch {} } else next.cameraId = settings.cameraId
+    if (await booth.confirm(trUI(CAMERA_TERMS))) { try { localStorage.setItem('cameraTerms', '1') } catch {} } else next.cameraId = settings.cameraId
   }
   settings = await booth.saveSettings(next)
   await applySettings()
@@ -422,7 +429,7 @@ form.addEventListener('submit', e => { if (e.submitter?.value === 'save') saveFo
 form.templateId.onchange = form.filter.onchange = updatePreview
 $('#pinForm').addEventListener('submit', () => {
   if ($('#pinInput').value === settings.pin) openSettings()
-  else toast('Wrong PIN')
+  else toast(trUI('Wrong PIN'))
 })
 $('#pinCancel').onclick = () => $('#pinDialog').close()
 $('#cancelSettings').onclick = () => $('#settings').close()
@@ -434,9 +441,9 @@ $('#import').onclick = async () => {
     await loadTemplates()
     fillTemplates()
     if (templates.some(t => t.id === id)) { form.templateId.value = id; updatePreview() }
-    else toast('That template.xml could not be read.')
+    else toast(trUI('That template.xml could not be read.'))
   } catch (e) {
-    toast(`Import failed: ${e.message}`)
+    toast(trUI('Import failed: {error}', { error: e.message }))
   }
 }
 $('#openEditor').onclick = () => { $('#settings').close(); Editor.open(form.templateId.value) }
@@ -458,16 +465,16 @@ async function fillCamProps(note) {
   $('#camPropList').replaceChildren(...camProps.props.flatMap(p => {
     const select = document.createElement('select')
     fill(select, p.options.map((o, i) => [i, o]))
-    Object.assign(select, { value: p.value, disabled: !p.writable, ariaLabel: CAM_PROPS[p.key] || p.key, title: p.writable ? '' : 'The camera decides this: its mode dial or exposure mode' })
+    Object.assign(select, { value: p.value, disabled: !p.writable, ariaLabel: trUI(CAM_PROPS[p.key] || p.key), title: p.writable ? '' : trUI('The camera decides this: its mode dial or exposure mode') })
     select.dataset.prop = p.key
     select.onchange = async () => {
-      const failed = await Camera.setProp(p.key, select.selectedIndex).then(() => '', e => `${CAM_PROPS[p.key]}: ${e.message}`)
+      const failed = await Camera.setProp(p.key, select.selectedIndex).then(() => '', e => `${trUI(CAM_PROPS[p.key] || p.key)}: ${e.message}`)
       await sleep(400)
       fillCamProps(failed || undefined)
     }
-    return [Object.assign(document.createElement('span'), { textContent: CAM_PROPS[p.key] || p.key }), select]
+    return [Object.assign(document.createElement('span'), { textContent: trUI(CAM_PROPS[p.key] || p.key) }), select]
   }))
-  $('#camPropsNote').textContent = note ?? `${FLASH_NOTE[camProps.flash] || ''}These change on the camera straight away. Live view doesn't show a flash: judge it from a test shot.`
+  $('#camPropsNote').textContent = note ?? `${trUI(FLASH_NOTE[camProps.flash] || '')}${trUI("These change on the camera straight away. Live view doesn't show a flash: judge it from a test shot.")}`
 }
 const camProp = key => camProps?.props.find(p => p.key === key)
 const camBusy = on => { for (const b of [$('#camAuto'), $('#camMatch'), $('#testShot')]) b.disabled = on }
@@ -480,7 +487,8 @@ $('#camAuto').onclick = async () => {
   const pick = async (key, ...wanted) => {
     const p = camProp(key), i = p && wanted.map(w => p.options.findIndex(o => w.test(o))).find(i => i >= 0)
     if (!p || i === undefined || i === p.value) return
-    if (!p.writable || !(await Camera.setProp(key, i).then(() => true, () => false))) kept.push(key === 'iso' ? 'ISO' : CAM_PROPS[key].toLowerCase())
+    const label = key === 'iso' ? 'ISO' : trUI(CAM_PROPS[key])
+    if (!p.writable || !(await Camera.setProp(key, i).then(() => true, () => false))) kept.push(label.charAt(0).toLowerCase() + label.slice(1))
   }
   camBusy(true)
   try {
@@ -494,8 +502,8 @@ $('#camAuto').onclick = async () => {
     await pick('flashEv', /^0$/)
     if (['ready', 'charging'].includes(camProps?.flash)) await pick('flash', /fill/, /^Auto$/, /^On/)
     await sleep(500)
-    await fillCamProps(kept.length ? `Auto is set, except the ${kept.join(', the ')}: the camera decides ${kept.length > 1 ? 'those' : 'that'} itself (turn its mode dial to P or Auto).`
-      : `${FLASH_NOTE[camProps?.flash] || ''}The camera now works out the exposure itself for every photo. Take a test shot to see it.`)
+    await fillCamProps(kept.length ? trUI('Auto is set, except the {list}: the camera decides {those} itself (turn its mode dial to P or Auto).', { list: kept.join(', '), those: trUI(kept.length > 1 ? 'those' : 'that') })
+      : `${trUI(FLASH_NOTE[camProps?.flash] || '')}${trUI('The camera now works out the exposure itself for every photo. Take a test shot to see it.')}`)
   } finally {
     camBusy(false)
   }
@@ -514,21 +522,21 @@ $('#camMatch').onclick = async () => {
       $('#testShotImg').hidden = false
       const small = canvas(320, Math.round(320 * c.height / c.width)), x = small.getContext('2d')
       x.drawImage(c, 0, 0, small.width, small.height)
-      const stops = Enhance.exposure(x.getImageData(0, 0, small.width, small.height)), what = stops > 0 ? 'too dark' : 'too bright'
-      if (Math.abs(stops) < 0.3) { note = `The exposure looks right (${shot} test shot${shot > 1 ? 's' : ''}).`; break }
+      const stops = Enhance.exposure(x.getImageData(0, 0, small.width, small.height)), what = trUI(stops > 0 ? 'too dark' : 'too bright')
+      if (Math.abs(stops) < 0.3) { note = trUI(shot > 1 ? 'The exposure looks right ({n} test shots).' : 'The exposure looks right ({n} test shot).', { n: shot }); break }
       camProps = (await Camera.props()) || camProps
       const mode = camProp('mode'), iso = camProp('iso')
       const manual = /^M/.test(mode?.options[mode.value] || '') && !/^Auto/.test(iso?.options[iso.value] || 'Auto')
-      const p = manual ? iso : camProp('ev'), name = manual ? 'ISO' : 'exposure compensation'
-      if (!p?.writable) { note = `The test shot is ${what}, and the camera doesn't let the booth change its ${name}: change it on the camera.`; break }
+      const p = manual ? iso : camProp('ev'), name = manual ? 'ISO' : trUI('exposure compensation')
+      if (!p?.writable) { note = trUI("The test shot is {what}, and the camera doesn't let the booth change its {name}: change it on the camera.", { what, name }); break }
       const next = Enhance.nearest(p.options, p.value, stops, manual)
-      if (next === p.value) { note = `The test shot is still ${what}, and the ${name} is as far as it goes (${p.options[next]}). ${stops > 0 ? 'Add light, open the aperture or slow the shutter.' : 'Close the aperture, speed up the shutter or turn the flash down.'}`; break }
+      if (next === p.value) { note = trUI('The test shot is still {what}, and the {name} is as far as it goes ({value}). {advice}', { what, name, value: p.options[next], advice: trUI(stops > 0 ? 'Add light, open the aperture or slow the shutter.' : 'Close the aperture, speed up the shutter or turn the flash down.') }); break }
       await Camera.setProp(p.key, next)
       await sleep(600)
-      if (shot === 4) note = `Still ${what} after 4 test shots; the ${name} is now ${p.options[next]}. Take a test shot to check.`
+      if (shot === 4) note = trUI('Still {what} after 4 test shots; the {name} is now {value}. Take a test shot to check.', { what, name, value: p.options[next] })
     }
   } catch (e) {
-    note = `That didn't work: ${e.message}`
+    note = trUI("That didn't work: {error}", { error: e.message })
   } finally {
     camBusy(false)
   }
@@ -542,9 +550,9 @@ $('#testShot').onclick = async () => {
     const c = await Camera.photo()
     $('#testShotImg').src = c.toDataURL('image/jpeg', 0.8)
     $('#testShotImg').hidden = false
-    $('#cameraInfo').textContent = `Test shot: ${c.camera.width} × ${c.camera.height}, ${((Date.now() - t) / 1000).toFixed(1)} s.`
+    $('#cameraInfo').textContent = trUI('Test shot: {w} × {h}, {s} s.', { w: c.camera.width, h: c.camera.height, s: ((Date.now() - t) / 1000).toFixed(1) })
   } catch (e) {
-    $('#cameraInfo').textContent = `The camera didn't take the photo: ${e.message}`
+    $('#cameraInfo').textContent = trUI("The camera didn't take the photo: {error}", { error: e.message })
   } finally {
     b.disabled = false
   }
@@ -570,6 +578,7 @@ addEventListener('keydown', e => {
 // does the camera start.
 addEventListener('DOMContentLoaded', async () => {
   settings = await booth.getSettings()
+  translateUI(settings.uiLang)
   const more = await Setup.firstRun()
   await applySettings()
   show('attract')

@@ -1,4 +1,4 @@
-/* global booth, settings, canvas, toast, startCamera, video, screen */
+/* global booth, settings, canvas, toast, startCamera, video, screen, trUI */
 // The camera. A webcam comes through getUserMedia, and so does a camera in its own webcam (USB streaming) mode or behind
 // an HDMI capture card. A camera the booth controls itself (cameras.js) sends its live view as JPEG frames, drawn
 // into a canvas that streams like a webcam, so the preview, face swap, boomerangs and video messages work the same; its
@@ -23,7 +23,7 @@ const Camera = (() => {
   })
   booth.onCameraState(s => {
     lost = s === 'lost'
-    toast(lost ? 'The camera is disconnected. Check its cable and battery. The booth uses the webcam meanwhile.' : 'The camera is back.')
+    toast(lost ? trUI('The camera is disconnected. Check its cable and battery. The booth uses the webcam meanwhile.') : trUI('The camera is back.'))
     startCamera()
   })
 
@@ -46,7 +46,7 @@ const Camera = (() => {
           tether = id
           lost = false
         } catch {
-          toast("Couldn't find the camera. Check it's on and plugged in. The booth uses the webcam meanwhile.")
+          toast(trUI("Couldn't find the camera. Check it's on and plugged in. The booth uses the webcam meanwhile."))
           return webcam('')
         }
       }
@@ -55,7 +55,7 @@ const Camera = (() => {
           await nextFrame()
           return live.captureStream()
         } catch {
-          toast('The camera sends no picture. Check it\'s switched on. The booth uses the webcam meanwhile.')
+          toast(trUI("The camera sends no picture. Check it's switched on. The booth uses the webcam meanwhile."))
         }
       }
       return webcam('')
@@ -73,9 +73,9 @@ const Camera = (() => {
   // in the list while it's unplugged, so opening the settings doesn't quietly switch the booth to a webcam.
   async function list() {
     const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput')
-    const mine = (await booth.camera.list()).map(c => [c.id, `${c.name} · controlled over USB`])
-    if (settings.cameraId.startsWith('tether:') && !mine.some(([id]) => id === settings.cameraId)) mine.push([settings.cameraId, 'Controlled camera (not connected)'])
-    return [...cams.map((d, i) => [d.deviceId, d.label || `Camera ${i + 1}`]), ...mine]
+    const mine = (await booth.camera.list()).map(c => [c.id, `${c.name} · ${trUI('controlled over USB')}`])
+    if (settings.cameraId.startsWith('tether:') && !mine.some(([id]) => id === settings.cameraId)) mine.push([settings.cameraId, trUI('Controlled camera (not connected)')])
+    return [...cams.map((d, i) => [d.deviceId, d.label || trUI('Camera {n}', { n: i + 1 })]), ...mine]
   }
 
   const controlled = () => !!tether && !lost
@@ -119,13 +119,13 @@ const Camera = (() => {
   // What the camera in use delivers, for the settings: a webcam below Full HD makes soft prints.
   async function info() {
     const w = video.videoWidth, h = video.videoHeight
-    if (!w) return 'No camera in use.'
+    if (!w) return trUI('No camera in use.')
     if (controlled()) {
       const s = await booth.camera.status().catch(() => ({}))
-      const battery = s.battery === 'AC' ? ', on mains power' : s.battery ? `, battery ${s.battery}` : ''
-      return `In use: ${s.name || 'the camera'}${battery}. Photos at the camera's full resolution, live view at ${w} × ${h}.`
+      const battery = s.battery === 'AC' ? trUI(', on mains power') : s.battery ? trUI(', battery {battery}', { battery: s.battery }) : ''
+      return trUI("In use: {name}{battery}. Photos at the camera's full resolution, live view at {w} × {h}.", { name: s.name || trUI('the camera'), battery, w, h })
     }
-    return `In use: ${w} × ${h}.${w * h < 1920 * 1080 ? ' Photos will look soft in print. A camera in webcam mode or behind an HDMI capture card does better.' : ''}`
+    return trUI('In use: {w} × {h}.', { w, h }) + (w * h < 1920 * 1080 ? trUI(' Photos will look soft in print. A camera in webcam mode or behind an HDMI capture card does better.') : '')
   }
 
   // The camera's own settings (exposure mode, ISO, flash…) as it offers them right now: { props, flash }, or null with

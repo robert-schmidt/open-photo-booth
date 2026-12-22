@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Added
 
 - **Two-photo strip layout.** Two photos and the event and date, on a 2×6 strip. With **Print strips 2-up** on, two strips print on one 4×6 sheet turned across the page, and the 2-inch cut runs horizontally across the width between them.
+- **Spanish for the settings, setup guide and layout editor.** **Settings → Event → App language** chooses English or Español for the operator's screens at this booth, including built-in layout names, hints and camera settings. It is separate from each event's **Guests' language**, so guests can still use any of the six languages. Your own event and layout names stay as typed.
 
 ## [0.5.2] - 2026-12-11
 

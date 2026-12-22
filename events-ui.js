@@ -1,11 +1,11 @@
-/* global booth, $, fill, form, toast, sleep, current, settings: writable, applySettings, openSettings, saveForm, AI, Swap, Setup */
+/* global booth, $, fill, form, toast, sleep, current, settings: writable, applySettings, openSettings, saveForm, AI, Swap, Setup, trUI */
 // The event picker in the settings. Events live in events.js (main process).
 const Events = (() => {
-  const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
+  const count = (n, kind) => trUI(n === 1 ? `{n} ${kind}` : `{n} ${kind}s`, { n })
 
   async function fillSettings() {
     const mics = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.deviceId !== 'default')
-    fill(form.micId, [['', 'Default microphone'], ...mics.map((d, i) => [d.deviceId, d.label || `Microphone ${i + 1}`])])
+    fill(form.micId, [['', trUI('Default microphone')], ...mics.map((d, i) => [d.deviceId, d.label || trUI('Microphone {n}', { n: i + 1 })])])
     const { events } = await booth.listEvents()
     fill($('#eventId'), events.map(e => [e.id, e.eventName]))
     $('#eventId').value = settings.eventId
@@ -20,7 +20,7 @@ const Events = (() => {
     try {
       const last = Promise.allSettled([current?.saved, current?.clip])
       if (await Promise.race([last.then(() => false), sleep(300).then(() => true)])) {
-        toast("Finishing the last guest's photos first…")
+        toast(trUI("Finishing the last guest's photos first…"))
         await last
       }
       await saveForm()
@@ -28,7 +28,7 @@ const Events = (() => {
       await applySettings()
       await openSettings()
     } catch (e) {
-      toast(`Could not change event: ${e.message}`)
+      toast(trUI('Could not change event: {error}', { error: e.message }))
     }
   }
 
@@ -43,7 +43,7 @@ const Events = (() => {
     if (more) await openSettings()
   })
   $('#removeEvent').onclick = async () => {
-    if (await booth.confirm(`Remove "${settings.eventName}" from the list? Its photos stay in their folder.`)) go(() => booth.removeEvent(settings.eventId))
+    if (await booth.confirm(trUI('Remove "{name}" from the list? Its photos stay in their folder.', { name: settings.eventName }))) go(() => booth.removeEvent(settings.eventId))
   }
 
   // After the camera has started; during the setup guide there are no settings yet, so it waits.

@@ -162,6 +162,66 @@ assert.equal(E.cube('hello'), null)
   assert.equal(say('xx', 'Done'), 'Done')
 }
 
+// Operator UI translations (i18n.js): every Spanish row keeps its placeholders, and every text marked in the
+// operator's screens (data-ui and trUI) has a row.
+{
+  const { UI_LANGS, UI_TEXTS, uiSay } = require('./i18n.js'), holes = s => (s.match(/\{\w+\}/g) || []).sort().join()
+  assert.deepEqual(Object.keys(UI_LANGS), ['en', 'es'])
+  for (const [en, es] of Object.entries(UI_TEXTS)) assert.ok(es && holes(es) === holes(en), `"${en}" → "${es}" keeps its placeholders`)
+  const dec = s => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8'), used = new Set()
+  for (const m of html.matchAll(/<\w+[^>]*\sdata-ui(?=[\s>])[^>]*>([^<]+)</g)) used.add(dec(m[1].trim()))
+  for (const m of html.matchAll(/data-ui-(?:placeholder|label|title)="([^"]*)"/g)) used.add(dec(m[1]))
+  for (const f of ['app.js', 'editor.js', 'setup.js', 'events-ui.js', 'update-ui.js', 'swap.js', 'camera.js']) {
+    const js = fs.readFileSync(path.join(__dirname, f), 'utf8')
+    for (let at = js.indexOf('trUI('); at >= 0; at = js.indexOf('trUI(', at + 1)) {
+      if (/[\w.$]/.test(js[at - 1])) continue
+      let end = at + 5, depth = 1, top = '', quote = null
+      for (; depth && end < js.length; end++) {
+        const c = js[end]
+        if (quote) {
+          if (depth === 1) top += c
+          if (c === '\\') { if (depth === 1) top += js[++end]; else end++ } else if (c === quote) quote = null
+          continue
+        }
+        if (c === '"' || c === "'") { quote = c; if (depth === 1) top += c; continue }
+        if ('([{'.includes(c)) { depth++; continue }
+        if (')]}'.includes(c)) { if (!--depth) break; if (depth === 1) top += c; continue }
+        if (depth === 1) top += c
+      }
+      for (const m of top.matchAll(/'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"/g)) {
+        const s = m[1] != null ? m[1].replace(/\\(.)/g, (_, c) => c === 'n' ? '\n' : c) : m[2].replace(/\\(.)/g, '$1')
+        if (s) used.add(s)
+      }
+    }
+  }
+  // Texts that reach trUI through a variable (labels in tables, sizes, model notes, and the long terms).
+  const dynamic = [
+    'X', 'Y', 'Font', 'Photo', 'QRCode', '2×6 strip', '4×6 landscape', '4×6 portrait', '5×7 landscape', '5×7 portrait', 'Square 4×4', '6×8 portrait',
+    'Name', 'Width', 'Height', 'Rotation °', 'Opacity %', 'Border width', 'Border color', 'Shadow', 'Shadow color', 'Shadow distance', 'Shadow blur', 'Shadow angle °',
+    'Photo number', 'Image file', 'Keep proportions', 'Text', 'Font size', 'Text color', 'Alignment', 'Fill', 'Layout name', 'Paper size',
+    'Width (px)', 'Height (px)', 'Resolution (DPI)', 'Background',
+    'What guests make', 'What guests can do', 'How they get their photos', '🎨 Pick a look', '🖼️ Change the background', '🎉 Stickers and props',
+    '✍️ Draw and sign on their photos', '🎭 Face swap: their face in your posters and characters', '📱 On their phone, by QR code (same Wi-Fi as the booth)',
+    '🖨️ Printed automatically', '🎬 Video messages', 'Exposure mode', 'ISO', 'Auto ISO', 'Shutter speed', 'Aperture', 'Brightness (+/−)', 'White balance', 'Flash', 'Flash strength', 'Live view',
+    'Flash: ready. ', 'Flash: charging. ', 'No flash found on the camera. Studio flashes on a trigger still fire: use M (manual) for those. ',
+    "Set the camera's USB mode to Remote Shoot (PC Remote).", 'Quit NX Tether and Camera Control Pro first.',
+    "On a Mac, through the open-source libgphoto2: experimental, and not yet tried on real cameras. Quit the maker's own tethering app first. Otherwise use the camera's webcam mode or an HDMI capture card.",
+    "Guests scan a QR code on the booth and get their photo from this computer: nothing goes online. Their phones must be on the same Wi-Fi as it (a venue's guest Wi-Fi often keeps devices apart: your own router or this computer's hotspot always works). The links work while the app is open.",
+    'Before the booth controls your camera:\n\n• A camera\'s maker may stop covering it under warranty once it has been controlled by software like this. Sony says so for its cameras.\n• The makers\' terms forbid using the camera software for weapons or military purposes.\n• Open Photo Booth is not made, endorsed or supported by Sony, Nikon or any camera maker.\n\nControl this camera?',
+    'Classic strip', 'Two-photo strip', 'Postcard: one large, three small', 'Grid of four', 'Single photo',
+    ...['None', 'Black & white', 'Sepia', 'Warm', 'Vivid', 'Faded'],
+  ]
+  for (const s of dynamic) used.add(s)
+  assert.ok(used.size > 180, 'the operator texts were found')
+  for (const t of used) assert.ok(t in UI_TEXTS, `"${t}" is translated`)
+  assert.equal(uiSay('es', 'Save'), 'Guardar')
+  assert.equal(uiSay('es', 'Could not save: {error}', { error: 'x' }), 'No se pudo guardar: x')
+  assert.equal(uiSay('en', 'Save'), 'Save')
+  assert.equal(uiSay('xx', 'Save'), 'Save')
+  assert.equal(uiSay('es', 'Our wedding!'), 'Our wedding!')
+}
+
 // Guests' details (events.js): an email address is kept only with the tick and only if it is one, with the sentence
 // agreed to; nothing a guest types can break the table or run as a formula in a spreadsheet.
 {
