@@ -67,11 +67,11 @@ for (const d of fs.readdirSync(path.join(__dirname, 'templates'))) {
   }
 }
 
-// The two-photo strip is a 6×2 horizontal strip at 300 DPI: 2 shots, so 2-up stacks two on a 4×6 sheet and the cut
-// runs across the width between them.
+// The two-photo strip is a 4×6 sheet at 300 DPI: three 4×2 strips (the same two photos and footer repeated three
+// times), so the DNP QW410's 2-inch cut fills three strips and each strip has 2 shots.
 const duo = read(fs.readFileSync(path.join(__dirname, 'templates', 'two-photo-strip', 'template.xml'), 'utf8'))
-assert.deepEqual([duo.width, duo.height, duo.dpi, duo.shots], [1800, 600, 300, 2])
-assert.ok(Math.max(duo.width, duo.height) / Math.min(duo.width, duo.height) >= 2.5, 'a strip for 2-up')
+assert.deepEqual([duo.width, duo.height, duo.dpi, duo.shots], [1200, 1800, 300, 2])
+assert.equal(duo.elements.filter(e => e.type === 'Photo').length, 6)
 
 // Enhance: a washed-out, blue-tinted image gets its full range back and loses most of the tint;
 // an image that is already fine barely changes.
@@ -259,13 +259,24 @@ for (const k of ['swapperFp16', 'swapperFp32', 'arcface']) assert.ok(main.includ
 // Versioning: the version in package.json has its dated entry in the changelog (the release notes are cut from it).
 assert.match(fs.readFileSync(path.join(__dirname, 'CHANGELOG.md'), 'utf8'), new RegExp(`^## \\[${require('./package.json').version.replaceAll('.', '\\.')}\\] - \\d{4}-\\d\\d-\\d\\d$`, 'm'), 'CHANGELOG.md has an entry for this version')
 
-// Printing: every sheet that isn't square goes out landscape; a portrait one is turned in the page (issue #2).
+// Printing: a portrait design is turned onto 6×4 landscape paper (issue #2); landscape and square sheets go out at
+// their physical long×short size with an explicit @page size. On 4×6 portrait paper (QW410) the page is 4×6 upright
+// and a landscape design is turned into it instead.
 const strip2up = L.printPage(4, 6), postcard = L.printPage(6, 4), square = L.printPage(4, 4)
-assert.deepEqual([strip2up.landscape, postcard.landscape, square.landscape], [true, true, false])
+assert.deepEqual([strip2up.landscape, postcard.landscape, square.landscape], [true, false, false])
 assert.deepEqual(strip2up.pageSize, { width: 101600, height: 152400 })
-assert.deepEqual(postcard.pageSize, strip2up.pageSize)
+assert.deepEqual(postcard.pageSize, { width: 152400, height: 101600 })
+assert.deepEqual(square.pageSize, { width: 101600, height: 101600 })
 assert.match(strip2up.css, /rotate\(90deg\)/)
+assert.match(postcard.css, /@page\{size:6in 4in;/)
+assert.match(square.css, /@page\{size:4in 4in;/)
 assert.doesNotMatch(postcard.css + square.css, /rotate/)
+const qw410 = L.printPage(4, 6, true), qw410land = L.printPage(6, 4, true)
+assert.deepEqual([qw410.landscape, qw410.pageSize], [false, { width: 101600, height: 152400 }])
+assert.match(qw410.css, /@page\{size:4in 6in;/)
+assert.doesNotMatch(qw410.css, /rotate/)
+assert.deepEqual(qw410land.pageSize, qw410.pageSize)
+assert.match(qw410land.css, /rotate\(90deg\)/)
 
 console.log('ok')
 

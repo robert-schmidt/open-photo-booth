@@ -297,8 +297,12 @@ async function printCurrent() {
       path = await save(two, `${stamp}_print.jpg`)
       w = two.width; h = two.height
     }
+    // The DNP QW410 takes 4-inch-wide roll paper: its 4×6 page is portrait, unlike 6×4 landscape printers (DS40…).
+    const printers = await booth.listPrinters().catch(() => [])
+    const chosen = settings.printer ? printers.find(p => p.name === settings.printer) : printers.length === 1 ? printers[0] : null
+    const portraitPaper = /QW410/i.test(`${settings.printer} ${chosen?.displayName || ''}`)
     toast(tr('Printing…'))
-    const err = await booth.print(path, w / t.dpi, h / t.dpi)
+    const err = await booth.print(path, w / t.dpi, h / t.dpi, portraitPaper)
     if (err) toast(`Print failed: ${err}`)
     else booth.logSession({ type: 'print', stamp })
   } catch (e) {

@@ -92,15 +92,32 @@ const Layout = (() => {
 
   const fillText = (s, vars) => s.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m)
 
-  // The page a w x h inch sheet prints on. Every sheet that isn't square goes out landscape, and a portrait one is turned a
-  // quarter in the page: drivers whose paper is 6×4 landscape (DNP) crop a portrait page rather than turn it (issue #2).
-  function printPage(w, h) {
+  // The page a w x h inch sheet prints on. On 6×4 landscape paper (DNP DS40, DS620) landscape and square sheets go
+  // out at their physical long×short size and a portrait design is turned a quarter in the page (issue #2). On 4×6
+  // portrait paper (DNP QW410) the page is short×long, a portrait design fills it upright, and a landscape one is
+  // turned a quarter in the page.
+  function printPage(w, h, portraitPaper = false) {
     const long = Math.max(w, h), short = Math.min(w, h)
-    const img = h > w ? `width:${short}in;height:${long}in;transform-origin:0 0;transform:translateX(${long}in) rotate(90deg)` : 'width:100%;height:100%'
+    if (portraitPaper) {
+      const img = w > h ? `width:${long}in;height:${short}in;transform-origin:0 0;transform:translateX(${short}in) rotate(90deg)` : 'width:100%;height:100%'
+      return {
+        css: `@page{size:${short}in ${long}in;margin:0}html,body{margin:0;height:100%;overflow:hidden}img{${img};object-fit:contain;display:block}`,
+        landscape: false,
+        pageSize: { width: Math.round(short * 25400), height: Math.round(long * 25400) }, // microns
+      }
+    }
+    if (h > w) {
+      const img = `width:${short}in;height:${long}in;transform-origin:0 0;transform:translateX(${long}in) rotate(90deg)`
+      return {
+        css: `@page{margin:0}html,body{margin:0;height:100%;overflow:hidden}img{${img};object-fit:contain;display:block}`,
+        landscape: true,
+        pageSize: { width: Math.round(short * 25400), height: Math.round(long * 25400) }, // microns
+      }
+    }
     return {
-      css: `@page{margin:0}html,body{margin:0;height:100%;overflow:hidden}img{${img};object-fit:contain;display:block}`,
-      landscape: w !== h,
-      pageSize: { width: Math.round(short * 25400), height: Math.round(long * 25400) }, // microns
+      css: `@page{size:${long}in ${short}in;margin:0}html,body{margin:0;height:100%;overflow:hidden}img{width:100%;height:100%;object-fit:contain;display:block}`,
+      landscape: false,
+      pageSize: { width: Math.round(long * 25400), height: Math.round(short * 25400) }, // microns
     }
   }
 

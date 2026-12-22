@@ -95,10 +95,10 @@ async function listTemplates() {
   return out
 }
 
-async function print(file, widthIn, heightIn) {
+async function print(file, widthIn, heightIn, portraitPaper = false) {
   const s = await readSettings()
   if (!path.resolve(file).startsWith(path.resolve(s.outputDir) + path.sep)) return 'not a booth photo'
-  const html = path.join(os.tmpdir(), `opb-print-${Date.now()}.html`), page = Layout.printPage(widthIn, heightIn)
+  const html = path.join(os.tmpdir(), `opb-print-${Date.now()}.html`), page = Layout.printPage(widthIn, heightIn, portraitPaper)
   await fs.writeFile(html, `<!doctype html><style>${page.css}</style><img src="${pathToFileURL(file)}">`)
   const pw = new BrowserWindow({ show: false })
   try {
@@ -250,7 +250,7 @@ ipcMain.handle('photo:save', async (_e, name, data) => {
   return file
 })
 ipcMain.handle('printers:list', async () => (await win.webContents.getPrintersAsync()).map(p => ({ name: p.name, displayName: p.displayName })))
-ipcMain.handle('print', (_e, file, w, h) => print(file, w, h))
+ipcMain.handle('print', (_e, file, w, h, portraitPaper) => print(file, w, h, portraitPaper))
 ipcMain.handle('dialog:folder', async () => {
   const r = await dialog.showOpenDialog(win, { properties: ['openDirectory', 'createDirectory'] })
   return r.canceled ? null : r.filePaths[0]

@@ -81,7 +81,7 @@ Open Photo Booth is the opposite:
 | **Languages** | The guests' screens in English, German, French, Spanish, Italian or Romanian, chosen per event; the settings, setup guide and layout editor in English or Spanish, chosen for the booth |
 | **Guest details** | An optional short form before or after the photos: name, email and a question of yours, saved as a spreadsheet file per event |
 | **Multi-shot sessions** | The layout decides how many photos are taken (1–N), with a pause between shots |
-| **Layouts** | Classic 2×6 strip, two-photo 6×2 strip, postcard (1 large + 3 small), grid of four and single photo, plus your own |
+| **Layouts** | Classic 2×6 strip, two-photo 4×2 strip sheet (three identical strips), postcard (1 large + 3 small), grid of four and single photo, plus your own |
 | **Layout editor** | Create, edit, duplicate and delete layouts visually: photo slots, text, images/overlays, rectangles and ellipses. Drag to move and resize, adjust colours, opacity, borders, shadows, rotation and layer order, with undo/redo |
 | **Template import** | Import any folder with a `template.xml` (the format used by dslrBooth/LumaBooth-style templates) |
 | **Text placeholders** | `{event}` and `{date}` are filled in automatically; text shrinks to fit its box |
@@ -339,7 +339,7 @@ Open Photo Booth prints through your operating system, so any installed printer 
 1. Install the printer's driver and print a test page from your OS first.
 2. In the printer's **default settings** in Windows or macOS, set the paper size (for example 4×6 / 6×4 in), borderless printing and, for strips, the driver's 2-inch cut option if your printer has one. Silent printing uses these defaults.
 3. In **Settings → Printer**, choose the printer (silent printing) or leave *Ask each time* to see the print dialog for every print.
-4. Strip layouts (6×2 and 2×6) are printed **2-up** on a 4×6 sheet when **Print strips 2-up** is on, so one sheet gives two strips.
+4. Strip layouts (6×2 and 2×6) are printed **2-up** on a 4×6 sheet when **Print strips 2-up** is on, so one sheet gives two strips. On the DNP QW410 (4×6 portrait roll), the two-photo strip layout is already a full 4×6 sheet of three 4×2 strips for the printer's 2-inch cut.
 5. Turn on **Print automatically** if every guest should get a print.
 
 The print size comes from the layout (`Width ÷ Resolution` inches), and the image is scaled to fill the page without distortion.

@@ -7,9 +7,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
-- **Two-photo strip layout.** Two landscape photos side by side and the event and date in a compact line below, on a 6×2 horizontal strip. With **Print strips 2-up** on, two strips print stacked on one 4×6 sheet and the 2-inch cut runs horizontally across the width between them.
+- **Two-photo strip layout.** Three 4×2 inch strips on a 4×6 sheet: each strip has the same two landscape photos side by side and the event and date in a compact line below. On the DNP QW410's 4×6 roll with **2-inch cut**, all three cut strips are filled (the two photos repeat for each strip); no wasted blank third strip.
 - **Spanish for the settings, setup guide and layout editor.** **Settings → Event → App language** chooses English or Español for the operator's screens at this booth, including built-in layout names, hints and camera settings. It is separate from each event's **Guests' language**, so guests can still use any of the six languages. Your own event and layout names stay as typed.
 - **Save & close in the settings only when something changed.** Changing a setting reveals **Save & close** (Guardar y cerrar), which saves and then closes the settings once the save succeeds. With no changes the footer shows **Close** (Cerrar) instead of a save button, and Enter no longer closes the dialog without saving.
+
+### Fixed
+
+- **Landscape prints keep their real 6×4 page size.** Landscape and square sheets are sent to a 6×4 landscape printer at their physical long×short size with an explicit CSS `@page` size, instead of a 4×6 page with the landscape flag. Portrait 4×6 paper printers, such as the DNP QW410, receive a real 4×6 portrait page upright (detected by the printer name), with its 2-inch cut making three 4×2 strips.
 
 ## [0.5.2] - 2026-12-11
 
