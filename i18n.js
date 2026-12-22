@@ -113,6 +113,8 @@ const UI_TEXTS = {
   'Set up your booth here, or press': 'Configura tu cabina aquí o pulsa',
   // Event settings
   'Event': 'Evento',
+  'Language': 'Idioma',
+  'Choose the language of the settings and the language your guests see.': 'Elige el idioma de los ajustes y el idioma que verán los invitados.',
   'New': 'Nuevo',
   'Remove': 'Quitar',
   'Event name': 'Nombre del evento',

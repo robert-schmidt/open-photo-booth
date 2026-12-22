@@ -109,6 +109,12 @@ try {
   // It starts from the event's settings, so going straight through changes nothing.
   await until('document.querySelector("#setup").open')
   assert.ok(await evaluate(`!stream && screen() === 'welcome'`), 'no camera before the setup guide is done')
+  assert.equal(await evaluate(`document.querySelectorAll('#setupUiLang option').length`), 2, 'the setup guide asks the app language')
+  assert.equal(await evaluate(`document.querySelectorAll('#setupLang option').length`), 6, 'and the guests language')
+  await evaluate(`(() => { const s = document.querySelector('#setupUiLang'); s.value = 'es'; s.dispatchEvent(new Event('change')) })()`)
+  assert.equal(await evaluate(`document.querySelector('#setupNext').textContent`), 'Siguiente', 'changing the app language translates the guide live')
+  await evaluate(`(() => { const s = document.querySelector('#setupUiLang'); s.value = 'en'; s.dispatchEvent(new Event('change')) })()`)
+  await evaluate(`document.querySelector('#setupNext').click()`)
   assert.equal(await evaluate(`document.querySelector('#setupName').value`), 'Anna & Ben', 'the upgraded event keeps its name')
   await clean(); await shot('setup.jpg')
   await evaluate(`document.querySelector('#setupNext').click()`)

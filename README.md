@@ -68,7 +68,7 @@ Open Photo Booth is the opposite:
 | | |
 |---|---|
 | **Guest flow** | Touch-to-start screen with a live, mirrored preview, then a big countdown framed like the photo, a flash and an editing screen that finishes by itself |
-| **Setup guide** | On first launch and for every new event, a few steps name the event, pick its layout and choose what guests can do |
+| **Setup guide** | On first launch and for every new event, a few steps ask the language of the settings and of the guests, name the event, pick its layout and choose what guests can do |
 | **Events** | As many events as you like, each with its own settings, dated photo folder and session count; switch between them in the settings |
 | **Photos, boomerangs, videos** | Guests take photos, a boomerang (saved as MP4, with a flip-book print) or a video message with sound. You choose which are on offer |
 | **Editing screen** | Guests pick a look for all photos or one, retake a single photo, change the background, add stickers and face props, then Print or Done |
@@ -120,7 +120,7 @@ Download the latest version from the **[Releases page](https://github.com/robert
 ## Quick start
 
 1. **Connect** your camera (and printer, if you print).
-2. **Start** Open Photo Booth. The first time, a short **setup guide** asks for the event's name, its layout and what guests can do.
+2. **Start** Open Photo Booth. The first time, a short **setup guide** asks for the language of the settings and of the guests, the event's name, its layout and what guests can do.
 3. The start screen appears with the live camera. **Open settings** with the **⚙️ in the top-right corner**, or by pressing **Ctrl + ,** (Windows) / **Cmd + ,** (Mac).
 4. **Set** your camera and printer, then **Save**.
 5. Turn on **Fullscreen kiosk**, step back, and let your guests have fun.

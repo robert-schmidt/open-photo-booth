@@ -158,6 +158,8 @@
   #corner:hover { opacity: 1; }
   body:not([data-screen="attract"]) #corner { display: none; }
   .setup { width: min(860px, 94vw); padding: 30px 34px; }
+  .setup label { display: grid; gap: 6px; margin: 14px 0; color: #bbb; font-size: .95rem; }
+  .setup select { font-size: 1.2rem; padding: .55em .7em; }
   .setup h2 { font-size: 1.9rem; }
   .setup .sub { color: #aaa; margin: 0 0 20px; }
   .setup kbd { font: inherit; font-weight: 700; color: #fff; }
@@ -500,8 +502,16 @@
   </dialog>
 
   <dialog id="setup" class="setup">
-    <div class="setup-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="setup-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <section>
+      <h2 data-ui>Language</h2>
+      <p class="sub" data-ui>Choose the language of the settings and the language your guests see.</p>
+      <label for="setupUiLang" data-ui>App language</label>
+      <select id="setupUiLang"></select>
+      <label for="setupLang" data-ui>Guests' language</label>
+      <select id="setupLang"></select>
+    </section>
+    <section hidden>
       <h2 data-ui>Let's set up your booth</h2>
       <p class="sub" data-ui>What's the event called? It shows on the start screen and on the prints.</p>
       <input id="setupName" maxlength="80" placeholder="Anna &amp; Ben's wedding" data-ui-placeholder="Anna & Ben's wedding" autocomplete="off" aria-label="Event name" data-ui-label="Event name">
