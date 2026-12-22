@@ -1,14 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Template Name="Two-photo strip" Width="1200" Height="1800" Resolution="300" BackgroundColor="#FFFFFFFF">
+<Template Name="Two-photo strip" Width="600" Height="1200" Resolution="300" BackgroundColor="#FFFFFFFF">
   <Elements>
-    <Photo Name="Photo 1" PhotoNumber="1" Left="40" Top="40" Width="545" Height="424" ZIndex="0" />
-    <Photo Name="Photo 2" PhotoNumber="2" Left="615" Top="40" Width="545" Height="424" ZIndex="1" />
-    <Text Name="Event" Text="{event} · {date}" FontName="Georgia" FontSize="32" FontColor="#FF333333" TextAlignment="Center" Left="40" Top="476" Width="1120" Height="64" ZIndex="10" />
-    <Photo Name="Photo 1" PhotoNumber="1" Left="40" Top="640" Width="545" Height="424" ZIndex="2" />
-    <Photo Name="Photo 2" PhotoNumber="2" Left="615" Top="640" Width="545" Height="424" ZIndex="3" />
-    <Text Name="Event" Text="{event} · {date}" FontName="Georgia" FontSize="32" FontColor="#FF333333" TextAlignment="Center" Left="40" Top="1076" Width="1120" Height="64" ZIndex="11" />
-    <Photo Name="Photo 1" PhotoNumber="1" Left="40" Top="1240" Width="545" Height="424" ZIndex="4" />
-    <Photo Name="Photo 2" PhotoNumber="2" Left="615" Top="1240" Width="545" Height="424" ZIndex="5" />
-    <Text Name="Event" Text="{event} · {date}" FontName="Georgia" FontSize="32" FontColor="#FF333333" TextAlignment="Center" Left="40" Top="1676" Width="1120" Height="64" ZIndex="12" />
+    <Photo Name="Photo 1" PhotoNumber="1" Left="30" Top="80" Width="540" Height="460" ZIndex="0" />
+    <Photo Name="Photo 2" PhotoNumber="2" Left="30" Top="570" Width="540" Height="460" ZIndex="1" />
+    <Text Name="Event" Text="{event} · {date}" FontName="Georgia" FontSize="32" FontColor="#FF333333" TextAlignment="Center" Left="30" Top="1050" Width="540" Height="70" ZIndex="10" />
   </Elements>
 </Template>

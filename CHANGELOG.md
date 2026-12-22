@@ -7,13 +7,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
-- **Two-photo strip layout.** Three 4×2 inch strips on a 4×6 sheet: each strip has the same two landscape photos side by side and the event and date in a compact line below. On the DNP QW410's 4×6 roll with **2-inch cut**, all three cut strips are filled (the two photos repeat for each strip); no wasted blank third strip.
+- **Two-photo strip layout.** A single vertical 2×4 strip (600×1200): two landscape photos stacked with the event and date in a compact line below, shown once in the editor and review. On the DNP QW410 (4×6 portrait roll with **2-inch cut**), **Print strips 2-up** rotates it 90° and fills three copies on the 4×6 sheet, so the two cuts give three 4×2 strips with no blank third strip.
+- **Two photos (4×6) layout.** A full 4×6 portrait sheet with two large landscape photos stacked and the event and date in a compact line below. It prints as one normal 4×6 photo (keep 2-inch cut off for it).
+- **Printer paper setting (Auto / 4×6 portrait QW410 / 6×4 landscape).** Auto detects a DNP QW410 from the chosen printer's name; the other two choices force the paper orientation when needed.
 - **Spanish for the settings, setup guide and layout editor.** **Settings → Event → App language** chooses English or Español for the operator's screens at this booth, including built-in layout names, hints and camera settings. It is separate from each event's **Guests' language**, so guests can still use any of the six languages. Your own event and layout names stay as typed.
 - **Save & close in the settings only when something changed.** Changing a setting reveals **Save & close** (Guardar y cerrar), which saves and then closes the settings once the save succeeds. With no changes the footer shows **Close** (Cerrar) instead of a save button, and Enter no longer closes the dialog without saving.
 
 ### Fixed
 
-- **Landscape prints keep their real 6×4 page size.** Landscape and square sheets are sent to a 6×4 landscape printer at their physical long×short size with an explicit CSS `@page` size, instead of a 4×6 page with the landscape flag. Portrait 4×6 paper printers, such as the DNP QW410, receive a real 4×6 portrait page upright (detected by the printer name), with its 2-inch cut making three 4×2 strips.
+- **Landscape and QW410 print pages keep their real paper size.** Landscape and square sheets go to a 6×4 landscape printer at their physical long×short size with an explicit CSS `@page` size, instead of a 4×6 page with the landscape flag. Portrait 4×6 paper printers, such as the DNP QW410, receive a real 4×6 portrait page upright (Auto-detected by the printer name, or chosen under **Printer paper**). The QW410 two-photo strip template is rotated 90° and filled as three 4×2 strips for its 2-inch cut.
 
 ## [0.5.2] - 2026-12-11
 

@@ -474,6 +474,8 @@
         <span></span><p id="swapState" class="hint"></p>
         <h3 data-ui>Printing</h3>
         <label for="printer" data-ui>Printer</label><select id="printer" name="printer"></select>
+        <label for="printerPaper" data-ui>Printer paper</label><select id="printerPaper" name="printerPaper"><option value="auto" data-ui>Auto (detect DNP QW410)</option><option value="portrait" data-ui>4×6 portrait (DNP QW410)</option><option value="landscape" data-ui>6×4 landscape</option></select>
+        <span></span><p class="hint" data-ui>Auto uses 4×6 portrait when the chosen printer is a DNP QW410; other printers use 6×4 landscape.</p>
         <label for="copies" data-ui>Copies</label><input id="copies" name="copies" type="number" min="1" max="10">
         <label for="autoPrint" data-ui>Print automatically</label><input id="autoPrint" name="autoPrint" type="checkbox">
         <label for="print2up" data-ui>Print strips 2-up (4×6)</label><input id="print2up" name="print2up" type="checkbox">

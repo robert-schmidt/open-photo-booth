@@ -200,6 +200,21 @@ function twoUp(c) {
   return out
 }
 
+function rotateCW(c) {
+  const out = canvas(c.height, c.width), ctx = out.getContext('2d')
+  ctx.translate(out.width, 0)
+  ctx.rotate(Math.PI / 2)
+  ctx.drawImage(c, 0, 0)
+  return out
+}
+
+// Fills a 4x6 QW410 sheet with copies of a strip (each cut by the printer's 2-inch cutter).
+function tileRows(c, n) {
+  const out = canvas(c.width, c.height * n), ctx = out.getContext('2d')
+  for (let i = 0; i < n; i++) ctx.drawImage(c, 0, i * c.height)
+  return out
+}
+
 async function save(c, name) {
   if (c.original) return booth.savePhoto(name, c.original) // a controlled camera's photo, as the camera took it
   const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92))
@@ -285,22 +300,30 @@ function frame(on) {
   framing = setInterval(follow, 400)
 }
 
+async function detectsQw410() {
+  const printers = await booth.listPrinters().catch(() => [])
+  const chosen = settings.printer ? printers.find(p => p.name === settings.printer) : printers.length === 1 ? printers[0] : null
+  return /QW410/i.test(`${settings.printer} ${chosen?.displayName || ''}`)
+}
+
 async function printCurrent() {
   $('#print').disabled = true // one print per session from the booth; reprint from the photos folder
   const { saved, sheet } = current, t = template // the next guest may start before this print is sent
   try {
     const { stamp, file } = await saved
     const strip = Math.max(t.width, t.height) / Math.min(t.width, t.height) >= 2.5
-    let path = file, w = t.width, h = t.height
+    const portraitPaper = settings.printerPaper === 'portrait' || (settings.printerPaper !== 'landscape' && await detectsQw410())
+    let sheetCanvas = sheet, w = t.width, h = t.height
     if (strip && settings.print2up) {
-      const two = twoUp(sheet)
-      path = await save(two, `${stamp}_print.jpg`)
-      w = two.width; h = two.height
+      sheetCanvas = twoUp(sheet)
+      w = sheetCanvas.width; h = sheetCanvas.height
     }
-    // The DNP QW410 takes 4-inch-wide roll paper: its 4×6 page is portrait, unlike 6×4 landscape printers (DS40…).
-    const printers = await booth.listPrinters().catch(() => [])
-    const chosen = settings.printer ? printers.find(p => p.name === settings.printer) : printers.length === 1 ? printers[0] : null
-    const portraitPaper = /QW410/i.test(`${settings.printer} ${chosen?.displayName || ''}`)
+    // A 2×4 strip on a 4×6 QW410 sheet: turn it 90° and fill three strips for the 2-inch cut.
+    if (portraitPaper && settings.print2up && Math.abs(w / t.dpi - 2) < 0.01 && Math.abs(h / t.dpi - 4) < 0.01) {
+      sheetCanvas = tileRows(rotateCW(sheetCanvas), 3)
+      w = sheetCanvas.width; h = sheetCanvas.height
+    }
+    const path = sheetCanvas === sheet ? file : await save(sheetCanvas, `${stamp}_print.jpg`)
     toast(tr('Printing…'))
     const err = await booth.print(path, w / t.dpi, h / t.dpi, portraitPaper)
     if (err) toast(`Print failed: ${err}`)
