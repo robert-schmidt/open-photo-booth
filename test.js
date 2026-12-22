@@ -67,13 +67,11 @@ for (const d of fs.readdirSync(path.join(__dirname, 'templates'))) {
   }
 }
 
-// The two-photo strip is a 2×4 strip at 300 DPI: 2 shots. On a QW410 its 4×6 print sheet fills three rotated copies
-// for the 2-inch cut; the other two-photo layout is a full 4×6 sheet with two big landscape photos.
+// The two-photo strip is a 2×4 strip at 300 DPI: 2 shots. On a QW410 its 4×6 print sheet always fills three
+// rotated copies for the 2-inch cut; each copy of Copies prints one such sheet (3 strips).
 const duo = read(fs.readFileSync(path.join(__dirname, 'templates', 'two-photo-strip', 'template.xml'), 'utf8'))
 assert.deepEqual([duo.width, duo.height, duo.dpi, duo.shots], [600, 1200, 300, 2])
 assert.equal(duo.elements.filter(e => e.type === 'Photo').length, 2)
-const duoPrint = read(fs.readFileSync(path.join(__dirname, 'templates', 'two-photo-print', 'template.xml'), 'utf8'))
-assert.deepEqual([duoPrint.width, duoPrint.height, duoPrint.dpi, duoPrint.shots], [1200, 1800, 300, 2])
 
 // Enhance: a washed-out, blue-tinted image gets its full range back and loses most of the tint;
 // an image that is already fine barely changes.
@@ -212,7 +210,7 @@ assert.equal(E.cube('hello'), null)
     "On a Mac, through the open-source libgphoto2: experimental, and not yet tried on real cameras. Quit the maker's own tethering app first. Otherwise use the camera's webcam mode or an HDMI capture card.",
     "Guests scan a QR code on the booth and get their photo from this computer: nothing goes online. Their phones must be on the same Wi-Fi as it (a venue's guest Wi-Fi often keeps devices apart: your own router or this computer's hotspot always works). The links work while the app is open.",
     'Before the booth controls your camera:\n\n• A camera\'s maker may stop covering it under warranty once it has been controlled by software like this. Sony says so for its cameras.\n• The makers\' terms forbid using the camera software for weapons or military purposes.\n• Open Photo Booth is not made, endorsed or supported by Sony, Nikon or any camera maker.\n\nControl this camera?',
-    'Classic strip', 'Two-photo strip', 'Two photos (4×6)', 'Postcard: one large, three small', 'Grid of four', 'Single photo',
+    'Classic strip', 'Two-photo strip', 'Postcard: one large, three small', 'Grid of four', 'Single photo',
     'Printer paper', 'Auto (detect DNP QW410)', '4×6 portrait (DNP QW410)', '6×4 landscape',
     'Auto uses 4×6 portrait when the chosen printer is a DNP QW410; other printers use 6×4 landscape.',
     ...['None', 'Black & white', 'Sepia', 'Warm', 'Vivid', 'Faded'],

@@ -302,8 +302,7 @@ function frame(on) {
 
 async function detectsQw410() {
   const printers = await booth.listPrinters().catch(() => [])
-  const chosen = settings.printer ? printers.find(p => p.name === settings.printer) : printers.length === 1 ? printers[0] : null
-  return /QW410/i.test(`${settings.printer} ${chosen?.displayName || ''}`)
+  return /QW410/i.test([settings.printer, ...printers.flatMap(p => [p.name, p.displayName || ''])].join(' '))
 }
 
 async function printCurrent() {
@@ -314,12 +313,12 @@ async function printCurrent() {
     const strip = Math.max(t.width, t.height) / Math.min(t.width, t.height) >= 2.5
     const portraitPaper = settings.printerPaper === 'portrait' || (settings.printerPaper !== 'landscape' && await detectsQw410())
     let sheetCanvas = sheet, w = t.width, h = t.height
-    if (strip && settings.print2up) {
+    if (strip) {
       sheetCanvas = twoUp(sheet)
       w = sheetCanvas.width; h = sheetCanvas.height
     }
-    // A 2×4 strip on a 4×6 QW410 sheet: turn it 90° and fill three strips for the 2-inch cut.
-    if (portraitPaper && settings.print2up && Math.abs(w / t.dpi - 2) < 0.01 && Math.abs(h / t.dpi - 4) < 0.01) {
+    // A 2×4 strip on a 4×6 QW410 sheet: always turn it 90° and fill three strips for the 2-inch cut.
+    if (portraitPaper && Math.abs(w / t.dpi - 2) < 0.01 && Math.abs(h / t.dpi - 4) < 0.01) {
       sheetCanvas = tileRows(rotateCW(sheetCanvas), 3)
       w = sheetCanvas.width; h = sheetCanvas.height
     }

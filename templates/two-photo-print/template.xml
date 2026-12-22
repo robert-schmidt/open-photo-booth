@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<Template Name="Two photos (4×6)" Width="1200" Height="1800" Resolution="300" BackgroundColor="#FFFFFFFF">
-  <Elements>
-    <Photo Name="Photo 1" PhotoNumber="1" Left="40" Top="50" Width="1120" Height="770" ZIndex="0" />
-    <Photo Name="Photo 2" PhotoNumber="2" Left="40" Top="850" Width="1120" Height="770" ZIndex="1" />
-    <Text Name="Event" Text="{event} · {date}" FontName="Georgia" FontSize="32" FontColor="#FF333333" TextAlignment="Center" Left="40" Top="1640" Width="1120" Height="70" ZIndex="10" />
-  </Elements>
-</Template>

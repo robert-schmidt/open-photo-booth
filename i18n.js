@@ -214,7 +214,6 @@ const UI_TEXTS = {
   'Printer': 'Impresora',
   'Copies': 'Copias',
   'Print automatically': 'Imprimir automáticamente',
-  'Print strips 2-up (4×6)': 'Imprimir tiras de 2 en 1 (4×6)',
   'Admin': 'Administración',
   'Everything in this panel is for you, not your guests. At an event, lock it with a PIN and fill the screen.': 'Todo este panel es para ti, no para tus invitados. En un evento, bloquéalo con un PIN y ponlo a pantalla completa.',
   'Settings PIN': 'PIN de ajustes',
@@ -462,7 +461,6 @@ const UI_TEXTS = {
   // Built-in layouts
   'Classic strip': 'Tira clásica',
   'Two-photo strip': 'Tira de dos fotos',
-  'Two photos (4×6)': 'Dos fotos (4×6)',
   'Postcard: one large, three small': 'Postal: una grande y tres pequeñas',
   'Grid of four': 'Cuadrícula de cuatro',
   'Single photo': 'Foto única',

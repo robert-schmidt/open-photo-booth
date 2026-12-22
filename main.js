@@ -23,7 +23,7 @@ const defaults = () => ({
   brandColor: '#ff4f6d', guestForm: 'off', formName: true, formEmail: true, formQuestion: '', formChoices: '', formConsent: 'I agree that the host of this event may contact me by email.',
   modePhoto: true, modeBoomerang: false, modeVideo: false, videoSeconds: 10, greenScreen: false, chromaTolerance: 50, guestSwap: false, swapDir: '', swapLive: false,
   outputDir: path.join(app.getPath('pictures'), 'Open Photo Booth'),
-  printer: '', printerPaper: 'auto', copies: 1, autoPrint: false, print2up: true, kiosk: false, pin: '', autoInstall: false, uiLang: 'en',
+  printer: '', printerPaper: 'auto', copies: 1, autoPrint: false, kiosk: false, pin: '', autoInstall: false, uiLang: 'en',
 })
 const picked = new Set() // image files the user chose in a dialog; only these may be copied into templates
 const gotLock = app.requestSingleInstanceLock()
@@ -103,10 +103,15 @@ async function print(file, widthIn, heightIn, portraitPaper = false) {
   const pw = new BrowserWindow({ show: false })
   try {
     await pw.loadFile(html)
-    return await new Promise(resolve => pw.webContents.print({
-      silent: !!s.printer, deviceName: s.printer || undefined, copies: s.copies, printBackground: true,
-      margins: { marginType: 'none' }, landscape: page.landscape, pageSize: page.pageSize,
-    }, (ok, reason) => resolve(ok ? null : reason)))
+    const copies = Math.max(1, Math.floor(Number(s.copies)) || 1)
+    for (let i = 0; i < copies; i++) {
+      const err = await new Promise(resolve => pw.webContents.print({
+        silent: !!s.printer, deviceName: s.printer || undefined, copies: 1, printBackground: true,
+        margins: { marginType: 'none' }, landscape: page.landscape, pageSize: page.pageSize,
+      }, (ok, reason) => resolve(ok ? null : reason)))
+      if (err) return err
+    }
+    return null
   } finally {
     pw.destroy()
     fs.rm(html, { force: true })

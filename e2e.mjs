@@ -733,7 +733,7 @@ try {
   await clean(); await shot('review-german.jpg')
   assert.deepEqual(await texts('en'), ['Look for photo 2', '↻ Retake photo 2', 'Print', 'Done', 'Black & white', '🎉Stickers', 'Your photos'])
   const sheet = await evaluate(`(() => {
-    const ts = ['classic-strip', 'two-photo-strip', 'two-photo-print', 'postcard', 'grid', 'single'].map(n => templates.find(t => t.id === 'builtin:' + n)), H = 900, gap = 40
+    const ts = ['classic-strip', 'two-photo-strip', 'postcard', 'grid', 'single'].map(n => templates.find(t => t.id === 'builtin:' + n)), H = 900, gap = 40
     const imgs = ts.map(t => compose(placeholderShots(t.shots), t))
     const W = imgs.reduce((s, c) => s + c.width * H / c.height, 0) + gap * (imgs.length + 1)
     const out = canvas(Math.round(W), H + gap * 2), ctx = out.getContext('2d')
