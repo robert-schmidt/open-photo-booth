@@ -32,8 +32,18 @@ const Events = (() => {
     }
   }
 
-  for (const b of document.querySelectorAll('[data-choose]')) b.onclick = async () => { form[b.dataset.choose].value = (await booth.chooseFolder()) || form[b.dataset.choose].value; Swap.status() }
-  for (const b of document.querySelectorAll('[data-clear]')) b.onclick = () => { form[b.dataset.clear].value = ''; Swap.status() }
+  for (const b of document.querySelectorAll('[data-choose]')) b.onclick = async () => {
+    const el = form[b.dataset.choose]
+    el.value = (await booth.chooseFolder()) || el.value
+    el.dispatchEvent(new Event('input', { bubbles: true }))
+    Swap.status()
+  }
+  for (const b of document.querySelectorAll('[data-clear]')) b.onclick = () => {
+    const el = form[b.dataset.clear]
+    el.value = ''
+    el.dispatchEvent(new Event('input', { bubbles: true }))
+    Swap.status()
+  }
   $('#eventId').onchange = e => go(() => booth.switchEvent(e.target.value))
   // The guide sets the new event up.
   $('#newEvent').onclick = () => go(booth.newEvent).then(async () => {

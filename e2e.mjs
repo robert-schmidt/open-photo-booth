@@ -668,6 +668,11 @@ try {
   assert.equal(await evaluate(`showSection('Printing'); [document.querySelector('#settingsNav [aria-current]').textContent, [...document.querySelectorAll('#settings .grid > h3')].filter(h => h.offsetParent).map(h => h.textContent).join(), document.querySelectorAll('#settingsNav button').length === document.querySelectorAll('#settings .grid > h3').length].join('|')`), 'Printing|Printing|true', 'the settings menu shows one section at a time')
   const columns = `new Set([...document.querySelectorAll('#settings .grid > label')].filter(l => l.offsetParent).map(l => Math.round(l.getBoundingClientRect().left))).size`
   assert.equal(await evaluate(columns), 1, 'every setting lines up in its column')
+  assert.ok(await evaluate(`saveSettings.hidden && cancelSettings.textContent === 'Close'`), 'clean settings show Close, not Save & close')
+  await evaluate(`(() => { const i = $('#eventName'); i.value += '!'; i.dispatchEvent(new Event('input', { bubbles: true })) })()`)
+  assert.ok(await evaluate(`!saveSettings.hidden && saveSettings.textContent === 'Save & close' && cancelSettings.textContent === 'Cancel'`), 'a change reveals Save & close')
+  await evaluate(`(() => { const i = $('#eventName'); i.value = i.value.slice(0, -1); i.dispatchEvent(new Event('input', { bubbles: true })) })()`)
+  assert.ok(await evaluate(`saveSettings.hidden && cancelSettings.textContent === 'Close'`), 'restoring the value hides Save & close again')
   await evaluate('document.querySelector("#settings").close()')
 
   // 3. Editor: add text, drag it, undo, save as a user layout, use it in the booth.

@@ -237,6 +237,8 @@ const UI_TEXTS = {
   'Quit': 'Salir',
   'Cancel': 'Cancelar',
   'Save': 'Guardar',
+  'Save & close': 'Guardar y cerrar',
+  'Could not save settings: {error}': 'No se pudieron guardar los ajustes: {error}',
   // Settings dynamic strings
   'Default camera': 'Cámara por defecto',
   'Looking for cameras…': 'Buscando cámaras…',

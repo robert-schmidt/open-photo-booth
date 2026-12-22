@@ -376,6 +376,18 @@ function showSetting(el) {
 }
 $('#settingsForm').addEventListener('invalid', e => showSetting(e.target), true)
 
+const saveSettingsBtn = $('#saveSettings'), cancelSettingsBtn = $('#cancelSettings')
+let formBase = null
+const formValues = () => Object.fromEntries([...form.elements].filter(el => el.name in settings).map(el => [el.name, el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value) : el.value]))
+function syncDirty() {
+  const dirty = formBase !== null && JSON.stringify(formValues()) !== JSON.stringify(formBase)
+  saveSettingsBtn.hidden = !dirty
+  cancelSettingsBtn.dataset.ui = dirty ? 'Cancel' : 'Close'
+  cancelSettingsBtn.textContent = trUI(cancelSettingsBtn.dataset.ui)
+}
+form.addEventListener('input', syncDirty)
+form.addEventListener('change', syncDirty)
+
 async function openSettings() {
   $('#settingsHint').hidden = true
   try { localStorage.setItem('settingsFound', '1') } catch {}
@@ -383,7 +395,11 @@ async function openSettings() {
   // The camera list can take a second or two (the first question to a controlled camera): the panel doesn't wait for it.
   const cameras = Camera.list()
   fill(form.cameraId, [['', trUI('Default camera')], ...(settings.cameraId ? [[settings.cameraId, trUI('Looking for cameras…')]] : [])])
-  cameras.then(list => { fill(form.cameraId, [['', trUI('Default camera')], ...list]); form.cameraId.value = settings.cameraId })
+  cameras.then(list => {
+    fill(form.cameraId, [['', trUI('Default camera')], ...list])
+    form.cameraId.value = settings.cameraId
+    if (formBase) { formBase.cameraId = form.cameraId.value; syncDirty() }
+  })
   $('#cameraInfo').textContent = await Camera.info()
   $('#testShot').hidden = !Camera.controlled()
   $('#testShotImg').hidden = true
@@ -394,6 +410,8 @@ async function openSettings() {
   fill(form.uiLang, Object.entries(UI_LANGS))
   fill(form.printer, [['', trUI('Ask each time (print dialog)')], ...(await booth.listPrinters()).map(p => [p.name, p.displayName || p.name])])
   for (const el of form.elements) if (el.name in settings) el[el.type === 'checkbox' ? 'checked' : 'value'] = settings[el.name]
+  formBase = formValues()
+  syncDirty()
   updatePreview()
   shareStatus()
   Swap.status()
@@ -423,9 +441,25 @@ async function saveForm() {
   }
   settings = await booth.saveSettings(next)
   await applySettings()
+  formBase = formValues()
+  syncDirty()
 }
 
-form.addEventListener('submit', e => { if (e.submitter?.value === 'save') saveForm() })
+const saveAndClose = async () => {
+  if (!form.reportValidity()) return
+  saveSettingsBtn.disabled = true
+  try {
+    await saveForm()
+    $('#settings').close()
+  } catch (e) {
+    toast(trUI('Could not save settings: {error}', { error: e.message }))
+  } finally {
+    saveSettingsBtn.disabled = false
+    syncDirty()
+  }
+}
+form.addEventListener('submit', e => e.preventDefault())
+saveSettingsBtn.onclick = saveAndClose
 form.templateId.onchange = form.filter.onchange = updatePreview
 $('#pinForm').addEventListener('submit', () => {
   if ($('#pinInput').value === settings.pin) openSettings()
@@ -433,14 +467,14 @@ $('#pinForm').addEventListener('submit', () => {
 })
 $('#pinCancel').onclick = () => $('#pinDialog').close()
 $('#cancelSettings').onclick = () => $('#settings').close()
-$('#choose').onclick = async () => { form.outputDir.value = (await booth.chooseFolder()) || form.outputDir.value }
+$('#choose').onclick = async () => { form.outputDir.value = (await booth.chooseFolder()) || form.outputDir.value; syncDirty() }
 $('#import').onclick = async () => {
   try {
     const id = await booth.importTemplate()
     if (!id) return
     await loadTemplates()
     fillTemplates()
-    if (templates.some(t => t.id === id)) { form.templateId.value = id; updatePreview() }
+    if (templates.some(t => t.id === id)) { form.templateId.value = id; syncDirty(); updatePreview() }
     else toast(trUI('That template.xml could not be read.'))
   } catch (e) {
     toast(trUI('Import failed: {error}', { error: e.message }))

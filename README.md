@@ -145,6 +145,8 @@ Download the latest version from the **[Releases page](https://github.com/robert
 
 Open settings with the **⚙️ in the top-right corner of the start screen** or by pressing **Ctrl/Cmd + ,**. Guests can tap the ⚙️ too, so set a **Settings PIN** for an event (the setup guide offers it); it's asked for first.
 
+Change a setting and **Save & close** (or **Guardar y cerrar**) appears in the footer: it saves the changes and closes the settings. When nothing has changed, the footer just shows **Close** (or **Cerrar**).
+
 <p align="center"><img src="docs/settings.jpg" width="720" alt="Settings"></p>
 
 | Setting | What it does |
