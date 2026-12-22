@@ -81,7 +81,7 @@ Open Photo Booth is the opposite:
 | **Languages** | The guests' screens in English, German, French, Spanish, Italian or Romanian, chosen per event; the settings, setup guide and layout editor in English or Spanish, chosen for the booth |
 | **Guest details** | An optional short form before or after the photos: name, email and a question of yours, saved as a spreadsheet file per event |
 | **Multi-shot sessions** | The layout decides how many photos are taken (1–N), with a pause between shots |
-| **Layouts** | Classic 2×6 strip, two-photo 2×4 strip (three per QW410 4×6 sheet), postcard (1 large + 3 small), grid of four and single photo, plus your own |
+| **Layouts** | Classic 2×6 strip, two-photo 2×4 strip (three per 4×6 sheet), postcard (1 large + 3 small), grid of four and single photo, plus your own |
 | **Layout editor** | Create, edit, duplicate and delete layouts visually: photo slots, text, images/overlays, rectangles and ellipses. Drag to move and resize, adjust colours, opacity, borders, shadows, rotation and layer order, with undo/redo |
 | **Template import** | Import any folder with a `template.xml` (the format used by dslrBooth/LumaBooth-style templates) |
 | **Text placeholders** | `{event}` and `{date}` are filled in automatically; text shrinks to fit its box |
@@ -179,8 +179,7 @@ Change a setting and **Save & close** (or **Guardar y cerrar**) appears in the f
 | **Guest tools** | Which tools guests see: looks, retake, backgrounds, stickers, drawing. Fewer tools keep a long queue moving. Point **Your backgrounds** and **Your stickers** at folders of your own images. With **draw and sign** on, guests write on their photos with a finger, in six colours and three pen widths |
 | **Guests get their photo on their phone** | A **Share** button on the editing screen shows a QR code; scanning it opens the photo, boomerang or video on the guest's phone, served by this computer. See [Photos to phones](#photos-to-phones) |
 | **Printer** | *Ask each time* shows the print dialog; choosing a printer prints silently |
-| **Printer paper** | Auto detects a DNP QW410 (4×6 portrait roll) by the chosen printer's name; **4×6 portrait (DNP QW410)** or **6×4 landscape** can be forced |
-| **Copies** | Sheets per print: 1 sends one sheet (3 strips on a QW410), 2 sends two sheets (6 strips), and so on |
+| **Copies** | Sheets per print: 1 sends one sheet (3 strips), 2 sends two sheets (6 strips), and so on |
 | **Print automatically** | Prints every session without anyone pressing Print |
 | **Fullscreen kiosk** | Locks the booth fullscreen. Use **Quit** in settings to close the app |
 | **New versions** | Every few hours the app asks this project's GitHub releases whether there is a new version. When there is, the settings say so (and the ⚙️ on the start screen gets a dot), and **Update to …** downloads it, installs it and restarts the app: about a minute, at a time you choose. Nothing changes on the booth until you press it |
@@ -339,7 +338,7 @@ Open Photo Booth prints through your operating system, so any installed printer 
 1. Install the printer's driver and print a test page from your OS first.
 2. In the printer's **default settings** in Windows or macOS, set the paper size (for example 4×6 / 6×4 in), borderless printing and, for strips, the driver's 2-inch cut option if your printer has one. Silent printing uses these defaults.
 3. In **Settings → Printer**, choose the printer (silent printing) or leave *Ask each time* to see the print dialog for every print.
-4. Strip layouts fill their 4×6 sheet automatically: 2×6 strips print twice on a 4×6 sheet. On the DNP QW410 (4×6 portrait roll), the **Two-photo strip (4×6)** template is a single 2×4 strip: the app rotates it 90° and fills three copies on the 4×6 sheet, so the printer's 2-inch cut gives three 4×2 strips per sheet. Each copy in **Copies** prints one sheet.
+4. Strip layouts fill their 4×6 sheet automatically: 2×6 strips print twice on a 4×6 sheet. The **Two-photo strip (4×6)** template is a single 2×4 strip: on a 4×6 portrait roll with the 2-inch cut, the app rotates it 90° and fills three copies on the 4×6 sheet, giving three 4×2 strips per sheet. Each copy in **Copies** prints one sheet.
 5. Turn on **Print automatically** if every guest should get a print.
 
 The print size comes from the layout (`Width ÷ Resolution` inches), and the image is scaled to fill the page without distortion.

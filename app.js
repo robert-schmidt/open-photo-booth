@@ -311,7 +311,7 @@ async function printCurrent() {
   try {
     const { stamp, file } = await saved
     const strip = Math.max(t.width, t.height) / Math.min(t.width, t.height) >= 2.5
-    const portraitPaper = settings.printerPaper === 'portrait' || (settings.printerPaper !== 'landscape' && await detectsQw410())
+    const portraitPaper = await detectsQw410()
     let sheetCanvas = sheet, w = t.width, h = t.height
     if (strip) {
       sheetCanvas = twoUp(sheet)

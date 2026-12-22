@@ -237,11 +237,6 @@ const UI_TEXTS = {
   'Cancel': 'Cancelar',
   'Save': 'Guardar',
   'Save & close': 'Guardar y cerrar',
-  'Printer paper': 'Papel de la impresora',
-  'Auto (detect DNP QW410)': 'Automático (detectar DNP QW410)',
-  '4×6 portrait (DNP QW410)': '4×6 vertical (DNP QW410)',
-  '6×4 landscape': '6×4 horizontal',
-  'Auto uses 4×6 portrait when the chosen printer is a DNP QW410; other printers use 6×4 landscape.': 'Automático usa 4×6 vertical cuando la impresora elegida es una DNP QW410; las demás usan 6×4 horizontal.',
   'Could not save settings: {error}': 'No se pudieron guardar los ajustes: {error}',
   // Settings dynamic strings
   'Default camera': 'Cámara por defecto',

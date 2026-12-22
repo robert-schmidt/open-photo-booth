@@ -23,7 +23,7 @@ const defaults = () => ({
   brandColor: '#ff4f6d', guestForm: 'off', formName: true, formEmail: true, formQuestion: '', formChoices: '', formConsent: 'I agree that the host of this event may contact me by email.',
   modePhoto: true, modeBoomerang: false, modeVideo: false, videoSeconds: 10, greenScreen: false, chromaTolerance: 50, guestSwap: false, swapDir: '', swapLive: false,
   outputDir: path.join(app.getPath('pictures'), 'Open Photo Booth'),
-  printer: '', printerPaper: 'auto', copies: 1, autoPrint: false, kiosk: false, pin: '', autoInstall: false, uiLang: 'en',
+  printer: '', copies: 1, autoPrint: false, kiosk: false, pin: '', autoInstall: false, uiLang: 'en',
 })
 const picked = new Set() // image files the user chose in a dialog; only these may be copied into templates
 const gotLock = app.requestSingleInstanceLock()

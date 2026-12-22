@@ -211,8 +211,6 @@ assert.equal(E.cube('hello'), null)
     "Guests scan a QR code on the booth and get their photo from this computer: nothing goes online. Their phones must be on the same Wi-Fi as it (a venue's guest Wi-Fi often keeps devices apart: your own router or this computer's hotspot always works). The links work while the app is open.",
     'Before the booth controls your camera:\n\n• A camera\'s maker may stop covering it under warranty once it has been controlled by software like this. Sony says so for its cameras.\n• The makers\' terms forbid using the camera software for weapons or military purposes.\n• Open Photo Booth is not made, endorsed or supported by Sony, Nikon or any camera maker.\n\nControl this camera?',
     'Classic strip', 'Two-photo strip (4×6)', 'Postcard: one large, three small', 'Grid of four', 'Single photo',
-    'Printer paper', 'Auto (detect DNP QW410)', '4×6 portrait (DNP QW410)', '6×4 landscape',
-    'Auto uses 4×6 portrait when the chosen printer is a DNP QW410; other printers use 6×4 landscape.',
     ...['None', 'Black & white', 'Sepia', 'Warm', 'Vivid', 'Faded'],
   ]
   for (const s of dynamic) used.add(s)
