@@ -339,7 +339,7 @@ Open Photo Booth prints through your operating system, so any installed printer 
 1. Install the printer's driver and print a test page from your OS first.
 2. In the printer's **default settings** in Windows or macOS, set the paper size (for example 4×6 / 6×4 in), borderless printing and, for strips, the driver's 2-inch cut option if your printer has one. Silent printing uses these defaults.
 3. In **Settings → Printer**, choose the printer (silent printing) or leave *Ask each time* to see the print dialog for every print.
-4. Strip layouts fill their 4×6 sheet automatically: 2×6 strips print twice on a 4×6 sheet. On the DNP QW410 (4×6 portrait roll), the **Two-photo strip** template is a single 2×4 strip: the app rotates it 90° and fills three copies on the 4×6 sheet, so the printer's 2-inch cut gives three 4×2 strips per sheet. Each copy in **Copies** prints one sheet.
+4. Strip layouts fill their 4×6 sheet automatically: 2×6 strips print twice on a 4×6 sheet. On the DNP QW410 (4×6 portrait roll), the **Two-photo strip (4×6)** template is a single 2×4 strip: the app rotates it 90° and fills three copies on the 4×6 sheet, so the printer's 2-inch cut gives three 4×2 strips per sheet. Each copy in **Copies** prints one sheet.
 5. Turn on **Print automatically** if every guest should get a print.
 
 The print size comes from the layout (`Width ÷ Resolution` inches), and the image is scaled to fill the page without distortion.

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Template Name="Two-photo strip" Width="600" Height="1200" Resolution="300" BackgroundColor="#FFFFFFFF">
+<Template Name="Two-photo strip (4×6)" Width="600" Height="1200" Resolution="300" BackgroundColor="#FFFFFFFF">
   <Elements>
     <Photo Name="Photo 1" PhotoNumber="1" Left="30" Top="80" Width="540" Height="460" ZIndex="0" />
     <Photo Name="Photo 2" PhotoNumber="2" Left="30" Top="570" Width="540" Height="460" ZIndex="1" />

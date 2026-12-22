@@ -460,7 +460,7 @@ const UI_TEXTS = {
   'Images': 'Imágenes',
   // Built-in layouts
   'Classic strip': 'Tira clásica',
-  'Two-photo strip': 'Tira de dos fotos',
+  'Two-photo strip (4×6)': 'Tira de dos fotos (4×6)',
   'Postcard: one large, three small': 'Postal: una grande y tres pequeñas',
   'Grid of four': 'Cuadrícula de cuatro',
   'Single photo': 'Foto única',
