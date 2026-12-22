@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- **Two-photo strip layout.** Two photos and the event and date, on a 2×6 strip. With **Print strips 2-up** on, two strips print on one 4×6 sheet turned across the page, and the 2-inch cut runs horizontally across the width between them.
+
 ## [0.5.2] - 2026-12-11
 
 ### Fixed

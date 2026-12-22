@@ -67,6 +67,11 @@ for (const d of fs.readdirSync(path.join(__dirname, 'templates'))) {
   }
 }
 
+// The two-photo strip is a 2×6 strip at 300 DPI: 2 shots, so 2-up prints it on a 4×6 sheet with the cut across the width.
+const duo = read(fs.readFileSync(path.join(__dirname, 'templates', 'two-photo-strip', 'template.xml'), 'utf8'))
+assert.deepEqual([duo.width, duo.height, duo.dpi, duo.shots], [600, 1800, 300, 2])
+assert.ok(Math.max(duo.width, duo.height) / Math.min(duo.width, duo.height) >= 2.5, 'a strip for 2-up')
+
 // Enhance: a washed-out, blue-tinted image gets its full range back and loses most of the tint;
 // an image that is already fine barely changes.
 const E = require('./enhance.js')

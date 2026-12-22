@@ -81,7 +81,7 @@ Open Photo Booth is the opposite:
 | **Languages** | The guests' screens in English, German, French, Spanish, Italian or Romanian, chosen per event |
 | **Guest details** | An optional short form before or after the photos: name, email and a question of yours, saved as a spreadsheet file per event |
 | **Multi-shot sessions** | The layout decides how many photos are taken (1–N), with a pause between shots |
-| **Layouts** | Classic 2×6 strip, postcard (1 large + 3 small), grid of four and single photo, plus your own |
+| **Layouts** | Classic 2×6 strip, two-photo strip (2 photos), postcard (1 large + 3 small), grid of four and single photo, plus your own |
 | **Layout editor** | Create, edit, duplicate and delete layouts visually: photo slots, text, images/overlays, rectangles and ellipses. Drag to move and resize, adjust colours, opacity, borders, shadows, rotation and layer order, with undo/redo |
 | **Template import** | Import any folder with a `template.xml` (the format used by dslrBooth/LumaBooth-style templates) |
 | **Text placeholders** | `{event}` and `{date}` are filled in automatically; text shrinks to fit its box |
@@ -178,7 +178,7 @@ Open settings with the **⚙️ in the top-right corner of the start screen** or
 | **Printer** | *Ask each time* shows the print dialog; choosing a printer prints silently |
 | **Copies** | Copies per print |
 | **Print automatically** | Prints every session without anyone pressing Print |
-| **Print strips 2-up (4×6)** | Prints a 2×6 strip twice side by side on 4×6 paper, ready to cut in half |
+| **Print strips 2-up (4×6)** | Prints a 2×6 strip twice on 4×6 paper, ready to cut apart |
 | **Fullscreen kiosk** | Locks the booth fullscreen. Use **Quit** in settings to close the app |
 | **New versions** | Every few hours the app asks this project's GitHub releases whether there is a new version. When there is, the settings say so (and the ⚙️ on the start screen gets a dot), and **Update to …** downloads it, installs it and restarts the app: about a minute, at a time you choose. Nothing changes on the booth until you press it |
 | **Install new versions automatically** | Off by default. On: a new version is also downloaded by itself and installed once the start screen has been untouched for 15 minutes (or when you quit). Never during a session |
@@ -251,9 +251,9 @@ Everything runs on the booth. Guests' faces are never sent anywhere.
 
 ### Layouts and the layout editor
 
-A **layout** defines the final picture: its size, where each photo goes, and any text, shapes or graphics around them. Four layouts are included:
+A **layout** defines the final picture: its size, where each photo goes, and any text, shapes or graphics around them. Five layouts are included:
 
-<p align="center"><img src="docs/layouts.jpg" width="900" alt="Built-in layouts: classic strip, postcard, grid of four, single photo"></p>
+<p align="center"><img src="docs/layouts.jpg" width="900" alt="Built-in layouts: classic strip, two-photo strip, postcard, grid of four, single photo"></p>
 
 #### Using the layout editor
 
