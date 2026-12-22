@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
-- **Two-photo strip layout.** Two photos and the event and date, on a 2×6 strip. With **Print strips 2-up** on, two strips print on one 4×6 sheet turned across the page, and the 2-inch cut runs horizontally across the width between them.
+- **Two-photo strip layout.** Two landscape photos side by side and the event and date in a compact line below, on a 6×2 horizontal strip. With **Print strips 2-up** on, two strips print stacked on one 4×6 sheet and the 2-inch cut runs horizontally across the width between them.
 - **Spanish for the settings, setup guide and layout editor.** **Settings → Event → App language** chooses English or Español for the operator's screens at this booth, including built-in layout names, hints and camera settings. It is separate from each event's **Guests' language**, so guests can still use any of the six languages. Your own event and layout names stay as typed.
 - **Save & close in the settings only when something changed.** Changing a setting reveals **Save & close** (Guardar y cerrar), which saves and then closes the settings once the save succeeds. With no changes the footer shows **Close** (Cerrar) instead of a save button, and Enter no longer closes the dialog without saving.
 
