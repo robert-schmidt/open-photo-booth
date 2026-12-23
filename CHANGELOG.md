@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-23
+
 ### Fixed
 
 - **A Nikon Z camera is found again on macOS.** Since 0.5.0 the booth also asked libgphoto2 every time it looked for cameras, in the same program that runs Sony's and Nikon's SDKs. With a Nikon Z7 II plugged into an M4 MacBook Air, that crashed the program before it could answer, so the camera never showed up; 0.4.1 had found it. libgphoto2 now runs in a program of its own and isn't asked at all while Sony's or Nikon's SDK has a camera, so their cameras are reached the way they were in 0.4.1. If libgphoto2 crashes while it looks, the other cameras are still listed, and after the second time it is left alone until the app is restarted ([#5](https://github.com/robert-schmidt/open-photo-booth/issues/5)).
@@ -157,7 +159,8 @@ First public release.
 - **Input:** `Space`/`Enter` start a session, for USB buttons and foot pedals.
 - **Installers:** macOS (Apple Silicon and Intel, ad-hoc signed) and Windows, built and published by GitHub Actions.
 
-[Unreleased]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.5.2...HEAD
+[Unreleased]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.5.3...HEAD
+[0.5.3]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.4.1...v0.5.0
