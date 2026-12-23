@@ -1,7 +1,7 @@
 // End-to-end check: drives the real app over CDP with Chromium's fake camera through a photo session, the settings PIN
 // and the layout editor. Runs in a throwaway profile, so your own settings, layouts and photos are never touched.
 // Usage: npm run e2e [-- <dir>]   saves screenshots to <dir>; `npm run e2e -- docs` refreshes the README images.
-import { spawn } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import http from 'node:http'
 import fs from 'node:fs/promises'
 import os from 'node:os'
@@ -43,7 +43,8 @@ process.env.BOOTH_SIM_CAMERA = path.join(import.meta.dirname, 'test', 'portrait.
 const virtual = path.join(import.meta.dirname, 'camera-helper', 'build', 'gphoto', 'test-iolibs'), has = f => fs.access(f).then(() => true, () => false)
 const gphoto = !process.env.BOOTH_APP && await has(path.join(virtual, 'vusb.so')) && await has(path.join(import.meta.dirname, 'camera-helper', 'build', 'mac', 'bin', 'gphoto'))
 if (gphoto) {
-  process.env.IOLIBS = virtual
+  process.env.IOLIBS = path.join(tmp, 'iolibs') // a copy, so that a driver that crashes can be put next to it
+  await fs.cp(virtual, process.env.IOLIBS, { recursive: true })
   process.env.VCAMERADIR = path.join(tmp, 'card')
   await fs.mkdir(process.env.VCAMERADIR)
   await fs.copyFile(path.join(import.meta.dirname, 'test', 'portrait.jpg'), path.join(process.env.VCAMERADIR, 'one.jpg'))
@@ -238,6 +239,19 @@ try {
     assert.equal(await evaluate('booth.camera.status().then(s => s.battery)'), '50%')
     assert.equal(await evaluate('booth.camera.shoot().then(jpeg => jpeg.byteLength)'), (await fs.stat(path.join(process.env.VCAMERADIR, 'one.jpg'))).size, "the camera's own file comes back")
     await evaluate(`booth.camera.open('tether:sim')`)
+    // libgphoto2 has a helper of its own: when that one dies, the other helper's camera carries on, and the next
+    // look starts it again.
+    execFileSync('pkill', ['-KILL', '-P', String(proc.pid), '-f', '--', '--gphoto'])
+    assert.deepEqual((await evaluate('booth.camera.list()')).map(c => c.id), ['tether:sim', id], "libgphoto2's helper is started again")
+    assert.match(await evaluate('booth.camera.status().then(s => s.name)'), /^Simulated camera/, "the other helper's camera was not disturbed")
+    // A libgphoto2 that dies while it looks for cameras, as it did with a Nikon Z plugged in: the other cameras are
+    // listed all the same, and after the second time it isn't asked again.
+    const crash = path.join(process.env.IOLIBS, 'crash.so')
+    await fs.writeFile(path.join(tmp, 'crash.c'), '#include <signal.h>\nint gp_port_library_type(void) { return 1; }\nint gp_port_library_list(void *list) { return raise(SIGKILL); }\n')
+    execFileSync('clang', ['-bundle', '-o', crash, path.join(tmp, 'crash.c')])
+    for (const why of ['the other cameras are listed when libgphoto2 crashes', 'and when it crashes again']) assert.deepEqual((await evaluate('booth.camera.list()')).map(c => c.id), ['tether:sim'], why)
+    await fs.rm(crash)
+    assert.deepEqual((await evaluate('booth.camera.list()')).map(c => c.id), ['tether:sim'], 'libgphoto2 is not asked again after crashing twice')
   } else console.log('(libgphoto2 is not built here, or this is a built app: its camera is not checked)')
   await evaluate(`booth.saveSettings({ ...settings, cameraId: '' }).then(s => { settings = s; return applySettings() })`)
   await until('!Camera.controlled() && video.videoWidth > 0 && video.videoWidth !== 1024')

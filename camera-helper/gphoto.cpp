@@ -1,7 +1,8 @@
 // The open backend: cameras through libgphoto2 (LGPL, gphoto.org), for the bodies the makers' SDKs don't reach here:
 // Canon EOS, Nikon DSLRs, older Sony, and whatever else libgphoto2 can tether. It needs no maker's SDK, so a build
 // from the public source has it too (scripts/build-gphoto.mjs builds the libraries; build-camera.mjs compiles this in
-// when they are there). Its camera ids are "gphoto:<model as libgphoto2 names it>".
+// when they are there). Its camera ids are "gphoto:<model as libgphoto2 names it>". It has a helper process to itself
+// (camera-helper --gphoto, see main.cpp), away from the makers' SDKs.
 //
 // macOS only so far (on Windows libgphoto2 needs the camera's USB driver replaced, which a booth operator can't be asked to do).
 // On macOS the system's own camera service (ptpcamerad) takes every camera that is plugged in; open() ends it when

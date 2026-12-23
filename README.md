@@ -210,7 +210,7 @@ Good to know:
   - **Auto** lets the camera work out the exposure for every photo, with its flash on if it has one. Good for a room where the light changes.
   - **Set exposure from test shots** takes a few test shots and adjusts the camera until they come out right. With the camera in **M** it changes the ISO and leaves your shutter and aperture alone, which is how to set up studio flashes; in the other modes it changes the brightness (exposure compensation).
   - **Flash:** a flash on the camera fires with the camera's shutter. Live view can't show a flash, so judge it from a test shot. Studio flashes on a radio trigger aren't seen by the camera at all: use **M**, about 1/125 s, and set the exposure from test shots.
-- **Cameras through libgphoto2** (the last row of the table) are new in a different way: the booth's side of it has only been run against libgphoto2's own virtual camera, never a real body. What to expect: live view and autofocus on Canon EOS and Nikon DSLRs, the shutter and the photo on most others (the booth shows the webcam's picture when a camera sends no live view), and the settings the camera offers under its usual names. macOS's own camera service takes every camera that is plugged in; the booth ends that service (`ptpcamerad`) when it has to, and macOS starts it again by itself. A camera that Sony's or Nikon's SDK controls is always run through that SDK instead. Please report how your camera does.
+- **Cameras through libgphoto2** (the last row of the table) are new in a different way: the booth's side of it has only been run against libgphoto2's own virtual camera, never a real body. What to expect: live view and autofocus on Canon EOS and Nikon DSLRs, the shutter and the photo on most others (the booth shows the webcam's picture when a camera sends no live view), and the settings the camera offers under its usual names. macOS's own camera service takes every camera that is plugged in; the booth ends that service (`ptpcamerad`) when it has to, and macOS starts it again by itself. A camera that Sony's or Nikon's SDK controls is always run through that SDK instead: libgphoto2 runs in a program of its own, and while one of those cameras is plugged in it isn't asked at all. With a Sony or Nikon Z plugged in, then, a camera that only libgphoto2 knows isn't offered. Please report how your camera does.
 - If the camera is unplugged or its battery dies mid-event, the booth carries on with a webcam and switches back when the camera returns.
 - Live view pauses after 10 idle minutes on the start screen to keep the camera cool, and resumes at the next touch.
 - This is new. The camera code is written against Sony's and Nikon's SDKs and checked with a simulated camera, but has had little time on real bodies, and the Windows side is untested. Please [report](https://github.com/robert-schmidt/open-photo-booth/issues) what works and what doesn't, with your camera model.
@@ -448,7 +448,7 @@ npm run dist   # build installers for your OS into dist/
 
 **libgphoto2** (macOS). `npm run build:gphoto` downloads the source releases of libgphoto2, libusb and libtool (for its libltdl), checks them against the checksums in `scripts/build-gphoto.mjs`, and builds them for both Mac architectures into `camera-helper/build/gphoto/` (about a minute and a half; Xcode's command line tools are all it needs). The next `npm run build` compiles the libgphoto2 backend into `camera-helper` and puts the libraries next to it. `npm test` and `npm run e2e` then also run it against libgphoto2's virtual camera.
 
-`camera-helper/build/mac/bin/camera-helper probe` tries the first camera it finds without the app: it lists cameras, counts live view frames and takes a photo. `BOOTH_SIM_CAMERA=photo.jpg npm start` adds a simulated camera showing that photo.
+`camera-helper/build/mac/bin/camera-helper probe` tries the first camera it finds without the app: it lists cameras, counts live view frames and takes a photo. That is the cameras of the makers' SDKs; `camera-helper probe --gphoto` tries libgphoto2's instead. `BOOTH_SIM_CAMERA=photo.jpg npm start` adds a simulated camera showing that photo.
 
 The app is deliberately small and dependency-free at runtime:
 
@@ -470,8 +470,8 @@ The app is deliberately small and dependency-free at runtime:
 | `ai.js` | On-device face and person detection with MediaPipe (bundled, offline) |
 | `swap.js` | Face swap with browser-inswapper |
 | `camera.js` | The camera in the page: a webcam, or a controlled camera's live view and photos |
-| `cameras.js` | Main process: starts `camera-helper`, relays its frames, restarts it when it crashes or hangs |
-| `camera-helper/` | A small C++ program that talks to the makers' SDKs, one backend per maker (`sony.cpp`, `nikon.cpp`), and to libgphoto2 (`gphoto.cpp`), in a process of its own so a crash there can't take the booth down. `scripts/build-camera.mjs` builds it; `scripts/build-gphoto.mjs` builds libgphoto2 for it |
+| `cameras.js` | Main process: starts `camera-helper` (once for the makers' SDKs, once for libgphoto2), relays its frames, restarts it when it crashes or hangs |
+| `camera-helper/` | A small C++ program that talks to the makers' SDKs, one backend per maker (`sony.cpp`, `nikon.cpp`), or, started with `--gphoto`, to libgphoto2 (`gphoto.cpp`). It runs in a process of its own so a crash there can't take the booth down, and libgphoto2 in another, so it can't take a maker's camera down. `scripts/build-camera.mjs` builds it; `scripts/build-gphoto.mjs` builds libgphoto2 for it |
 | `site/cameras.js` | The list of controlled camera models shown in the settings |
 | `editor.js` | The visual layout editor |
 | `layout.js` | Template model: parse/serialize `template.xml`, colour and fitting maths (shared with tests) |

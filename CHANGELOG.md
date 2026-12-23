@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+
+- **A Nikon Z camera is found again on macOS.** Since 0.5.0 the booth also asked libgphoto2 every time it looked for cameras, in the same program that runs Sony's and Nikon's SDKs. With a Nikon Z7 II plugged into an M4 MacBook Air, that crashed the program before it could answer, so the camera never showed up; 0.4.1 had found it. libgphoto2 now runs in a program of its own and isn't asked at all while Sony's or Nikon's SDK has a camera, so their cameras are reached the way they were in 0.4.1. If libgphoto2 crashes while it looks, the other cameras are still listed, and after the second time it is left alone until the app is restarted ([#5](https://github.com/robert-schmidt/open-photo-booth/issues/5)).
+
+### Changed
+
+- **`camera-helper probe` tries the cameras of Sony's and Nikon's SDKs; `camera-helper probe --gphoto` tries libgphoto2's.** One run used to try both kinds.
+
 ## [0.5.2] - 2026-12-11
 
 ### Fixed

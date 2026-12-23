@@ -168,7 +168,8 @@ assert.equal(E.cube('hello'), null)
 }
 
 // Cameras through libgphoto2 (camera-helper/gphoto.cpp), where `npm run build:gphoto` and build:camera have been run:
-// the helper finds libgphoto2's virtual camera, opens it, reads its settings and fetches the photo it "takes".
+// the helper finds libgphoto2's virtual camera, opens it, reads its settings and fetches the photo it "takes". Only
+// the helper started with --gphoto does: the one the makers' SDKs run in never asks libgphoto2, virtual camera or not.
 {
   const build = path.join(__dirname, 'camera-helper', 'build'), helper = path.join(build, 'mac', 'bin', 'camera-helper'), virtual = path.join(build, 'gphoto', 'test-iolibs')
   if (fs.existsSync(path.join(virtual, 'vusb.so')) && fs.existsSync(path.join(build, 'mac', 'bin', 'gphoto'))) {
@@ -176,11 +177,14 @@ assert.equal(E.cube('hello'), null)
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gphoto-')), card = path.join(dir, 'card'), photo = path.join(__dirname, 'test', 'portrait.jpg')
     fs.mkdirSync(card)
     fs.copyFileSync(photo, path.join(card, 'one.jpg'))
-    const out = spawnSync(helper, ['probe', '--dir', dir], { encoding: 'utf8', env: { ...process.env, IOLIBS: virtual, VCAMERADIR: card } }).stderr // probe talks to people, on stderr
+    const env = { ...process.env, IOLIBS: virtual, VCAMERADIR: card }
+    const out = spawnSync(helper, ['probe', '--gphoto', '--dir', dir], { encoding: 'utf8', env }).stderr // probe talks to people, on stderr
     assert.match(out, /Found: Nikon DSC D750 \(gphoto:Nikon DSC D750\)/, out)
     assert.match(out, /Opened Nikon DSC D750, battery: 50%/, out)
     assert.match(out, /shutter: 0\.0100s \(9 values\)[^]*aperture: f\/2\.8[^]*ev: 0 \(13 values\)/, out)
     assert.ok(fs.readFileSync(path.join(dir, 'gphoto-1.jpg')).equals(fs.readFileSync(photo)), 'the photo fetched from the camera is the one it took')
+    const listed = JSON.parse(spawnSync(helper, ['--dir', dir], { input: '1 list\n', env }).stdout.subarray(5)) // after the length and the kind
+    assert.ok(listed.ok && !listed.cameras.some(c => c.id.startsWith('gphoto:')), `libgphoto2 stays out of the makers' helper: ${JSON.stringify(listed)}`)
     fs.rmSync(dir, { recursive: true })
     assert.ok(!fs.existsSync(path.join(build, 'mac', 'bin', 'gphoto', 'iolibs', 'vusb.so')), 'the virtual camera is not in what ships')
   } else console.log('(libgphoto2 is not built here: its camera backend is not checked)')
