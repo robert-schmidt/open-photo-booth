@@ -1,4 +1,4 @@
-/* global booth, $, settings, canvas, loadImage, video, stream, toast */
+/* global booth, $, settings, canvas, loadImage, video, stream, toast, trUI, tr */
 // On-device face swap with browser-inswapper (Chronic Qual SRL, bundled in vendor/faceswap) and InsightFace's swap and
 // identity models. The models aren't in the installer: the booth downloads them once, when face swap is first turned on
 // (main.js fetches, checks and keeps them, and serves them at face-models/). Guests' faces go into the event's scenes (posters, characters, covers) on the review screen; or, picked
@@ -44,14 +44,14 @@ const Swap = (() => {
   let state = '' // 'busy' while downloading and preparing, 'failed' after a download that didn't finish
   const status = text => {
     const f = $('#settingsForm'), busy = state === 'busy'
-    $('#swapStatus').textContent = text ?? (settings.swapReady ? 'On this booth ✓' : state === 'failed' ? "The download didn't finish. Check the internet connection, then try again."
-      : 'Not on this booth yet. They download once (about 450 to 700 MB) when you turn face swap on and save, or right now.')
+    $('#swapStatus').textContent = text ?? (settings.swapReady ? trUI('On this booth ✓') : state === 'failed' ? trUI("The download didn't finish. Check the internet connection, then try again.")
+      : trUI('Not on this booth yet. They download once (about 450 to 700 MB) when you turn face swap on and save, or right now.'))
     $('#swapGet').hidden = settings.swapReady || busy
-    $('#swapGet').textContent = state === 'failed' ? 'Try again' : 'Download now'
+    $('#swapGet').textContent = state === 'failed' ? trUI('Try again') : trUI('Download now')
     $('#swapProgress').hidden = !busy
-    if (busy) $('#swapProgress').textContent = `🎭 Face swap: ${text || 'starting…'}`
-    const missing = [!f.swapDir.value && 'your scenes (1)', !settings.swapReady && (busy ? 'the models, downloading now (2)' : state === 'failed' ? 'the models: press Try again (2)' : 'the models, which download when you save (2)')].filter(Boolean)
-    $('#swapState').textContent = !f.guestSwap.checked ? '' : missing.length ? `Still needed before guests see face swap: ${missing.join(' and ')}.` : 'Ready after Save: guests find 🎭 Face swap on the editing screen.'
+    if (busy) $('#swapProgress').textContent = trUI('🎭 Face swap: {text}', { text: text || trUI('starting…') })
+    const missing = [!f.swapDir.value && trUI('your scenes (1)'), !settings.swapReady && (busy ? trUI('the models, downloading now (2)') : state === 'failed' ? trUI('the models: press Try again (2)') : trUI('the models, which download when you save (2)'))].filter(Boolean)
+    $('#swapState').textContent = !f.guestSwap.checked ? '' : missing.length ? trUI('Still needed before guests see face swap: {missing}.', { missing: missing.join(trUI(' and ')) }) : trUI('Ready after Save: guests find 🎭 Face swap on the editing screen.')
   }
   $('#settingsForm').addEventListener('change', () => status())
 
@@ -67,7 +67,7 @@ const Swap = (() => {
     onProgress = ({ model, loaded, total }) => {
       got[model] = [loaded, total]
       const [l, t] = Object.values(got).reduce(([a, b], [c, d]) => [a + c, b + d], [0, 0])
-      status(l < t ? `downloading ${Math.round((100 * l) / t)}%` : 'getting ready (a few minutes, this one time)')
+      status(l < t ? trUI('downloading {percent}%', { percent: Math.round((100 * l) / t) }) : trUI('getting ready (a few minutes, this one time)'))
     }
     try {
       for (let pass = 0; pass < 2; pass++) {
@@ -83,7 +83,7 @@ const Swap = (() => {
     onProgress = () => {}
     state = settings.swapReady ? '' : 'failed'
     status()
-    toast(settings.swapReady ? 'Face swap is ready.' : "Face swap couldn't download its models. Check the internet connection, then ⚙️ → Face swap → Try again.")
+    toast(settings.swapReady ? trUI('Face swap is ready.') : trUI("Face swap couldn't download its models. Check the internet connection, then ⚙️ → Face swap → Try again."))
   })().finally(() => { installing = null }))
 
   // Loading takes a few seconds (and minutes the very first time on a machine, while the GPU compiles its shaders),
@@ -150,10 +150,10 @@ const Swap = (() => {
     const face = c => {
       const k = canvas(160, 160)
       k.getContext('2d').drawImage(c.face.preview, 0, 0, 160, 160)
-      return Object.assign(k, { ariaLabel: 'A character' })
+      return Object.assign(k, { ariaLabel: tr('A character') })
     }
-    box.replaceChildren(Object.assign(document.createElement('p'), { textContent: 'Become someone' }),
-      button(null, Object.assign(document.createElement('i'), { textContent: '🙂' }), 'Me'), ...list.map(c => button(c, face(c))))
+    box.replaceChildren(Object.assign(document.createElement('p'), { textContent: tr('Become someone') }),
+      button(null, Object.assign(document.createElement('i'), { textContent: '🙂' }), tr('Me')), ...list.map(c => button(c, face(c))))
     box.querySelector('button').classList.add('on')
     box.hidden = false
   }

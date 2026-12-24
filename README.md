@@ -40,6 +40,7 @@
 - [Roadmap](#roadmap)
 - [Development](#development)
 - [Support the project](#support-the-project)
+- [Contributors](#contributors)
 - [License](#license)
 
 ## Why Open Photo Booth?
@@ -68,7 +69,7 @@ Open Photo Booth is the opposite:
 | | |
 |---|---|
 | **Guest flow** | Touch-to-start screen with a live, mirrored preview, then a big countdown framed like the photo, a flash and an editing screen that finishes by itself |
-| **Setup guide** | On first launch and for every new event, a few steps name the event, pick its layout and choose what guests can do |
+| **Setup guide** | On first launch and for every new event, a few steps ask the language of the settings and of the guests, name the event, pick its layout and choose what guests can do |
 | **Events** | As many events as you like, each with its own settings, dated photo folder and session count; switch between them in the settings |
 | **Photos, boomerangs, videos** | Guests take photos, a boomerang (saved as MP4, with a flip-book print) or a video message with sound. You choose which are on offer |
 | **Editing screen** | Guests pick a look for all photos or one, retake a single photo, change the background, add stickers and face props, then Print or Done |
@@ -78,10 +79,10 @@ Open Photo Booth is the opposite:
 | **Stickers and props** | Emoji and your own PNGs, moved, resized and turned with fingers; glasses, hats and crowns land on every face |
 | **Face swap** | Guests put their faces into your scenes (posters, characters, covers), or become a character live on the start screen. Runs on the booth, after a one-time download of its models, see [Face swap](#face-swap) |
 | **Camera control** | Recent Sony and Nikon Z cameras over USB (beta): live view, the camera's own shutter and flash, full-resolution files. On macOS, Canon EOS, Nikon DSLRs and older bodies too, through libgphoto2 (experimental) |
-| **Languages** | The guests' screens in English, German, French, Spanish, Italian or Romanian, chosen per event |
+| **Languages** | The guests' screens in English, German, French, Spanish, Italian or Romanian, chosen per event; the settings, setup guide and layout editor in English or Spanish, chosen for the booth |
 | **Guest details** | An optional short form before or after the photos: name, email and a question of yours, saved as a spreadsheet file per event |
 | **Multi-shot sessions** | The layout decides how many photos are taken (1–N), with a pause between shots |
-| **Layouts** | Classic 2×6 strip, postcard (1 large + 3 small), grid of four and single photo, plus your own |
+| **Layouts** | Classic 2×6 strip, two-photo 2×4 strip (three per 4×6 sheet), postcard (1 large + 3 small), grid of four and single photo, plus your own |
 | **Layout editor** | Create, edit, duplicate and delete layouts visually: photo slots, text, images/overlays, rectangles and ellipses. Drag to move and resize, adjust colours, opacity, borders, shadows, rotation and layer order, with undo/redo |
 | **Template import** | Import any folder with a `template.xml` (the format used by dslrBooth/LumaBooth-style templates) |
 | **Text placeholders** | `{event}` and `{date}` are filled in automatically; text shrinks to fit its box |
@@ -120,7 +121,7 @@ Download the latest version from the **[Releases page](https://github.com/robert
 ## Quick start
 
 1. **Connect** your camera (and printer, if you print).
-2. **Start** Open Photo Booth. The first time, a short **setup guide** asks for the event's name, its layout and what guests can do.
+2. **Start** Open Photo Booth. The first time, a short **setup guide** asks for the language of the settings and of the guests, the event's name, its layout and what guests can do.
 3. The start screen appears with the live camera. **Open settings** with the **⚙️ in the top-right corner**, or by pressing **Ctrl + ,** (Windows) / **Cmd + ,** (Mac).
 4. **Set** your camera and printer, then **Save**.
 5. Turn on **Fullscreen kiosk**, step back, and let your guests have fun.
@@ -145,6 +146,8 @@ Download the latest version from the **[Releases page](https://github.com/robert
 
 Open settings with the **⚙️ in the top-right corner of the start screen** or by pressing **Ctrl/Cmd + ,**. Guests can tap the ⚙️ too, so set a **Settings PIN** for an event (the setup guide offers it); it's asked for first.
 
+Change a setting and **Save & close** (or **Guardar y cerrar**) appears in the footer: it saves the changes and closes the settings. When nothing has changed, the footer just shows **Close** (or **Cerrar**).
+
 <p align="center"><img src="docs/settings.jpg" width="720" alt="Settings"></p>
 
 | Setting | What it does |
@@ -153,7 +156,8 @@ Open settings with the **⚙️ in the top-right corner of the start screen** or
 | **Event name** | Shown on the start screen, used for `{event}` in layouts and in the name of this event's photo folder |
 | **Start button text** | The text on the start button ("Touch to start", "Tap for photos!", in any language) |
 | **Your colour** | The colour of the buttons on the guests' screens and on the page a QR code opens on their phone, per event |
-| **Guests' language** | The guests' screens in English, German, French, Spanish, Italian or Romanian, per event: buttons, hints, the countdown texts and the page a QR code opens on a phone. Your own texts stay as typed, and the settings stay in English. |
+| **Guests' language** | The guests' screens in English, German, French, Spanish, Italian or Romanian, per event: buttons, hints, the countdown texts and the page a QR code opens on a phone. Your own texts stay as typed. |
+| **App language** | The operator's screens (settings, setup guide and layout editor) in English or Español, for this booth. It doesn't change the event's **Guests' language**. |
 | **Guest details** | A short form on the booth's screen, before or after the photos: a name, an email address and one question of yours, typed or picked from your answers. It has its own on-screen keyboard, guests can always skip it, and an email address is only kept with a tick under the sentence you wrote for it. Everything goes to `guests.csv` in the event's photos folder, ready for a spreadsheet. |
 | **Start screen pictures** | A folder of images shown on the start screen in place of the camera view: one is a background, several play as a slideshow until a guest starts. (Not with live face swap characters, where guests need to see themselves) |
 | **Camera** | Which camera to use. A camera the booth controls is marked *controlled over USB*; the line below says what the camera in use delivers, and **Test shot** takes one photo with it |
@@ -176,9 +180,9 @@ Open settings with the **⚙️ in the top-right corner of the start screen** or
 | **Guest tools** | Which tools guests see: looks, retake, backgrounds, stickers, drawing. Fewer tools keep a long queue moving. Point **Your backgrounds** and **Your stickers** at folders of your own images. With **draw and sign** on, guests write on their photos with a finger, in six colours and three pen widths |
 | **Guests get their photo on their phone** | A **Share** button on the editing screen shows a QR code; scanning it opens the photo, boomerang or video on the guest's phone, served by this computer. See [Photos to phones](#photos-to-phones) |
 | **Printer** | *Ask each time* shows the print dialog; choosing a printer prints silently |
-| **Copies** | Copies per print |
+| **Copies** | Copies per print. When a print is a sheet of strips, that many sheets |
 | **Print automatically** | Prints every session without anyone pressing Print |
-| **Print strips 2-up (4×6)** | Prints a 2×6 strip twice side by side on 4×6 paper, ready to cut in half |
+| **Fill a 4×6 sheet with strips** | Prints a 2×6 strip twice, side by side, or a 2×4 strip three times on 4×6 paper, ready to cut apart. Off: one strip a print |
 | **Fullscreen kiosk** | Locks the booth fullscreen. Use **Quit** in settings to close the app |
 | **New versions** | Every few hours the app asks this project's GitHub releases whether there is a new version. When there is, the settings say so (and the ⚙️ on the start screen gets a dot), and **Update to …** downloads it, installs it and restarts the app: about a minute, at a time you choose. Nothing changes on the booth until you press it |
 | **Install new versions automatically** | Off by default. On: a new version is also downloaded by itself and installed once the start screen has been untouched for 15 minutes (or when you quit). Never during a session |
@@ -251,9 +255,9 @@ Everything runs on the booth. Guests' faces are never sent anywhere.
 
 ### Layouts and the layout editor
 
-A **layout** defines the final picture: its size, where each photo goes, and any text, shapes or graphics around them. Four layouts are included:
+A **layout** defines the final picture: its size, where each photo goes, and any text, shapes or graphics around them. Five layouts are included:
 
-<p align="center"><img src="docs/layouts.jpg" width="900" alt="Built-in layouts: classic strip, postcard, grid of four, single photo"></p>
+<p align="center"><img src="docs/layouts.jpg" width="900" alt="Built-in layouts: classic strip, two-photo strip, postcard, grid of four, single photo"></p>
 
 #### Using the layout editor
 
@@ -336,7 +340,7 @@ Open Photo Booth prints through your operating system, so any installed printer 
 1. Install the printer's driver and print a test page from your OS first.
 2. In the printer's **default settings** in Windows or macOS, set the paper size (for example 4×6 / 6×4 in), borderless printing and, for strips, the driver's 2-inch cut option if your printer has one. Silent printing uses these defaults.
 3. In **Settings → Printer**, choose the printer (silent printing) or leave *Ask each time* to see the print dialog for every print.
-4. Strip layouts (2×6) are printed **2-up** on a 4×6 sheet when **Print strips 2-up** is on, so one sheet gives two strips.
+4. With **Fill a 4×6 sheet with strips** on, one sheet gives two 2×6 strips, or three of the 2×4 **Two-photo strip**. The 2-inch cut of a 6-inch-wide printer (DNP DS40, DS620) suits 2×6 strips; the one of a 4-inch-wide printer (DNP QW410) suits 2×4 strips. The app sends a QW410 its paper portrait, and every other printer landscape; it knows a QW410 by the printer's name, so keep "QW410" in it.
 5. Turn on **Print automatically** if every guest should get a print.
 
 The print size comes from the layout (`Width ÷ Resolution` inches), and the image is scaled to fill the page without distortion.
@@ -353,7 +357,7 @@ Pictures/Open Photo Booth/2026-10-18 <event name>/
     20261018-201530_1.jpg        ← individual shots, full camera resolution, unedited
     20261018-201530_2.jpg
   Prints/
-    20261018-201530_print.jpg    ← the 2-up print sheets (strips only, when printed)
+    20261018-201530_print.jpg    ← the print sheets (strips only, when printed)
   Videos/
     20261018-203012.mp4          ← boomerangs and video messages
   sessions.jsonl                 ← one line per session and print, for your own counts
@@ -461,7 +465,7 @@ The app is deliberately small and dependency-free at runtime:
 | `events.js`, `events-ui.js` | Events: each one's settings, folder and session log (main process), and the picker in the settings |
 | `setup.js` | The setup guide |
 | `review.js` | The editing screen: looks, retake, backgrounds, face swap, stickers and props, drawing, the share sheet |
-| `i18n.js` | The guests' texts in the other languages, and the three small functions that put them on the page |
+| `i18n.js` | The guests' texts and the operator's English/Spanish texts, and the functions that put them on the page |
 | `guests.js` | The guest details form and its on-screen keyboard (its rows go to `guests.csv` through `events.js`) |
 | `local-share.js` | Main process: the web server that hands photos to phones on the local network (its links are kept in `shares.json`, so they outlive a restart) |
 | `update.js`, `update-ui.js` | Updates: the check, and the download when the operator starts it or has automatic installing on (main process); their lines in the settings |
@@ -515,6 +519,12 @@ Open Photo Booth is free and always will be. If it saved you a subscription or m
 | **Monero** | `42dAQ4wvXHSJcT849sstmVMmp5vPWFbL7PdGvv1WGFiUfmnf78AXpVwbg3X4yZ2xc38QsxJrnniMSKMSJkd1STeLGrssaJs` |
 
 Starring the repository, reporting bugs and sharing layouts help a lot too.
+
+## Contributors
+
+Thank you to everyone who has sent code:
+
+- [@jecs27](https://github.com/jecs27): the operator's screens in Spanish, the two-photo strip, portrait 4×6 paper and Save & close ([#6](https://github.com/robert-schmidt/open-photo-booth/pull/6))
 
 ## License
 

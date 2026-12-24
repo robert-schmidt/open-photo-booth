@@ -110,6 +110,12 @@ try {
   // It starts from the event's settings, so going straight through changes nothing.
   await until('document.querySelector("#setup").open')
   assert.ok(await evaluate(`!stream && screen() === 'welcome'`), 'no camera before the setup guide is done')
+  assert.equal(await evaluate(`document.querySelectorAll('#setupUiLang option').length`), 2, 'the setup guide asks the app language')
+  assert.equal(await evaluate(`document.querySelectorAll('#setupLang option').length`), 6, 'and the guests language')
+  await evaluate(`(() => { const s = document.querySelector('#setupUiLang'); s.value = 'es'; s.dispatchEvent(new Event('change')) })()`)
+  assert.equal(await evaluate(`document.querySelector('#setupNext').textContent`), 'Siguiente', 'changing the app language translates the guide live')
+  await evaluate(`(() => { const s = document.querySelector('#setupUiLang'); s.value = 'en'; s.dispatchEvent(new Event('change')) })()`)
+  await evaluate(`document.querySelector('#setupNext').click()`)
   assert.equal(await evaluate(`document.querySelector('#setupName').value`), 'Anna & Ben', 'the upgraded event keeps its name')
   await clean(); await shot('setup.jpg')
   await evaluate(`document.querySelector('#setupNext').click()`)
@@ -682,6 +688,11 @@ try {
   assert.equal(await evaluate(`showSection('Printing'); [document.querySelector('#settingsNav [aria-current]').textContent, [...document.querySelectorAll('#settings .grid > h3')].filter(h => h.offsetParent).map(h => h.textContent).join(), document.querySelectorAll('#settingsNav button').length === document.querySelectorAll('#settings .grid > h3').length].join('|')`), 'Printing|Printing|true', 'the settings menu shows one section at a time')
   const columns = `new Set([...document.querySelectorAll('#settings .grid > label')].filter(l => l.offsetParent).map(l => Math.round(l.getBoundingClientRect().left))).size`
   assert.equal(await evaluate(columns), 1, 'every setting lines up in its column')
+  assert.ok(await evaluate(`saveSettings.hidden && cancelSettings.textContent === 'Close'`), 'clean settings show Close, not Save & close')
+  await evaluate(`(() => { const i = $('#eventName'); i.value += '!'; i.dispatchEvent(new Event('input', { bubbles: true })) })()`)
+  assert.ok(await evaluate(`!saveSettings.hidden && saveSettings.textContent === 'Save & close' && cancelSettings.textContent === 'Cancel'`), 'a change reveals Save & close')
+  await evaluate(`(() => { const i = $('#eventName'); i.value = i.value.slice(0, -1); i.dispatchEvent(new Event('input', { bubbles: true })) })()`)
+  assert.ok(await evaluate(`saveSettings.hidden && cancelSettings.textContent === 'Close'`), 'restoring the value hides Save & close again')
   await evaluate('document.querySelector("#settings").close()')
 
   // 3. Editor: add text, drag it, undo, save as a user layout, use it in the booth.
@@ -741,8 +752,12 @@ try {
   assert.deepEqual(await texts('de'), ['Look für Foto 2', '↻ Foto 2 neu aufnehmen', 'Drucken', 'Fertig', 'Schwarz-Weiß', '🎉Sticker', 'Deine Fotos'])
   await clean(); await shot('review-german.jpg')
   assert.deepEqual(await texts('en'), ['Look for photo 2', '↻ Retake photo 2', 'Print', 'Done', 'Black & white', '🎉Stickers', 'Your photos'])
+  // Strips fill a 4×6 sheet (two 2×6, or three 2×4 on their side), unless that is off; other sheets print as they are.
+  const paper = on => evaluate(`(() => { const was = settings.print2up; settings.print2up = ${on}; try { return ['classic-strip', 'two-photo-strip', 'postcard'].map(n => { const t = templates.find(t => t.id === 'builtin:' + n), c = onPaper(t, compose(placeholderShots(t.shots), t)); return c.width + 'x' + c.height }).join(' ') } finally { settings.print2up = was } })()`)
+  assert.deepEqual([await paper(true), await paper(false)], ['1200x1800 1200x1800 1800x1200', '600x1800 600x1200 1800x1200'])
+  assert.equal(await evaluate('printsPortrait()'), false, 'no QW410 here')
   const sheet = await evaluate(`(() => {
-    const ts = ['classic-strip', 'postcard', 'grid', 'single'].map(n => templates.find(t => t.id === 'builtin:' + n)), H = 900, gap = 40
+    const ts = ['classic-strip', 'two-photo-strip', 'postcard', 'grid', 'single'].map(n => templates.find(t => t.id === 'builtin:' + n)), H = 900, gap = 40
     const imgs = ts.map(t => compose(placeholderShots(t.shots), t))
     const W = imgs.reduce((s, c) => s + c.width * H / c.height, 0) + gap * (imgs.length + 1)
     const out = canvas(Math.round(W), H + gap * 2), ctx = out.getContext('2d')

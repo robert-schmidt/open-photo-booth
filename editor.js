@@ -1,4 +1,4 @@
-/* global booth, Layout, $, fill, templates, assets, settings, compose, placeholderShots, loadTemplates, loadImage, toast, show, screen */
+/* global booth, Layout, $, fill, templates, assets, settings, compose, placeholderShots, loadTemplates, loadImage, toast, show, screen, trUI */
 // Layout editor: create, move, resize and style elements, then save as template.xml in the user's templates folder.
 const Editor = (() => {
   const SIZES = [['2×6 strip', 600, 1800], ['4×6 landscape', 1800, 1200], ['4×6 portrait', 1200, 1800], ['5×7 landscape', 2100, 1500],
@@ -27,7 +27,7 @@ const Editor = (() => {
 
   const snapshot = () => JSON.stringify(t)
   const dirty = () => snapshot() !== savedJson
-  const discardOk = async () => !dirty() || booth.confirm('Discard unsaved changes to this layout?')
+  const discardOk = async () => !dirty() || booth.confirm(trUI('Discard unsaved changes to this layout?'))
   const selected = () => t.elements[sel]
 
   function reset(model, id) {
@@ -50,13 +50,13 @@ const Editor = (() => {
   }
 
   function refreshList() {
-    fill(list, templates.map(x => [x.id, x.builtin ? `${x.name} (built-in)` : x.name]))
+    fill(list, templates.map(x => [x.id, x.builtin ? trUI('{name} (built-in)', { name: trUI(x.name) }) : x.name]))
     list.value = sourceId || ''
   }
 
   async function open(id) {
     await (fontsRead ??= readFonts())
-    fill($('#edNewSize'), SIZES.map(([label], i) => [i, label]))
+    fill($('#edNewSize'), SIZES.map(([label], i) => [i, trUI(label)]))
     $('#edNewSize').value = 1
     show('editor')
     sourceId = id
@@ -152,7 +152,7 @@ const Editor = (() => {
   function renderProps() {
     const e = selected()
     const fields = e ? [...FIELDS[e.type], ...COMMON, ...(e.shadow ? SHADOW : [])] : LAYOUT_FIELDS
-    $('#edTitle').textContent = e ? `${e.type} · ${e.name}` : 'Layout'
+    $('#edTitle').textContent = e ? `${trUI(e.type)} · ${e.name}` : trUI('Layout')
     props.replaceChildren(...fields.map(([key, label, kind = 'number']) => field(e || t, key, label, kind)))
     $('#edElementActions').hidden = !e
   }
@@ -173,17 +173,17 @@ const Editor = (() => {
       input = document.createElement('span')
       input.className = 'color'
       const picker = Object.assign(document.createElement('input'), { type: 'color', value: '#' + obj[key].slice(3) })
-      const alpha = Object.assign(document.createElement('input'), { type: 'range', min: 0, max: 255, value: parseInt(obj[key].slice(1, 3), 16), title: 'Opacity' })
+      const alpha = Object.assign(document.createElement('input'), { type: 'range', min: 0, max: 255, value: parseInt(obj[key].slice(1, 3), 16), title: trUI('Opacity') })
       const update = () => set('#' + Number(alpha.value).toString(16).padStart(2, '0').toUpperCase() + picker.value.slice(1).toUpperCase())
       picker.oninput = alpha.oninput = update
       picker.onchange = alpha.onchange = commit
       input.append(picker, alpha)
     } else if (kind === 'image') {
-      input = Object.assign(document.createElement('button'), { type: 'button', textContent: obj.src || 'Choose image…' })
+      input = Object.assign(document.createElement('button'), { type: 'button', textContent: obj.src || trUI('Choose image…') })
       input.onclick = () => chooseImage(obj)
     } else if (kind === 'size') {
       input = document.createElement('select')
-      fill(input, [['', 'Custom'], ...SIZES.map(([l, w, h], i) => [i, `${l} (${w}×${h})`])])
+      fill(input, [['', trUI('Custom')], ...SIZES.map(([l, w, h], i) => [i, `${trUI(l)} (${w}×${h})`])])
       input.value = SIZES.findIndex(([, w, h]) => w === t.width && h === t.height)
       if (input.value === '-1') input.value = ''
       input.onchange = () => { const s = SIZES[input.value]; if (s) { t.width = s[1]; t.height = s[2]; commit(); renderProps() } }
@@ -194,7 +194,7 @@ const Editor = (() => {
       input.onchange = () => set(input.value, true)
     } else if (kind === 'align') {
       input = document.createElement('select')
-      fill(input, [['left', 'Left'], ['center', 'Center'], ['right', 'Right']])
+      fill(input, [['left', trUI('Left')], ['center', trUI('Center')], ['right', trUI('Right')]])
       input.value = obj[key]
       input.onchange = () => set(input.value, true)
     } else if (kind === 'checkbox') {
@@ -206,11 +206,11 @@ const Editor = (() => {
       else input.type = kind
       input.value = obj[key]
       input.oninput = () => set(kind === 'number' ? Number(input.value) || 0 : input.value)
-      input.onchange = () => { commit(); if (key === 'name' && obj !== t) $('#edTitle').textContent = `${obj.type} · ${obj.name}` }
+      input.onchange = () => { commit(); if (key === 'name' && obj !== t) $('#edTitle').textContent = `${trUI(obj.type)} · ${obj.name}` }
     }
     input.dataset.key = key
-    wrap.append(Object.assign(document.createElement('span'), { textContent: label }), input)
-    if (kind === 'textarea') wrap.append(Object.assign(document.createElement('small'), { textContent: 'Placeholders: {event}, {date}' }))
+    wrap.append(Object.assign(document.createElement('span'), { textContent: trUI(label) }), input)
+    if (kind === 'textarea') wrap.append(Object.assign(document.createElement('small'), { textContent: trUI('Placeholders: {event}, {date}') }))
     return wrap
   }
 
@@ -232,7 +232,7 @@ const Editor = (() => {
     sel = to
   }
   const act = {
-    duplicate() { const e = structuredClone(selected()); Object.assign(e, { x: e.x + 20, y: e.y + 20, name: `${e.name} copy` }); t.elements.push(e); sel = t.elements.length - 1 },
+    duplicate() { const e = structuredClone(selected()); Object.assign(e, { x: e.x + 20, y: e.y + 20, name: trUI('{name} copy', { name: e.name }) }); t.elements.push(e); sel = t.elements.length - 1 },
     front() { moveTo(t.elements.length - 1) },
     forward() { moveTo(sel + 1) },
     backward() { moveTo(sel - 1) },
@@ -263,13 +263,13 @@ const Editor = (() => {
     const [, w, h] = SIZES[$('#edNewSize').value], m = Math.round(Math.min(w, h) * 0.04)
     images = {}
     reset({
-      name: 'New layout', width: w, height: h, dpi: 300, background: '#FFFFFFFF',
+      name: trUI('New layout'), width: w, height: h, dpi: 300, background: '#FFFFFFFF',
       elements: [Layout.element('Photo', { Name: 'Photo 1', PhotoNumber: 1, Left: m, Top: m, Width: w - 2 * m, Height: h - 2 * m })],
     }, null)
   }
 
   async function save(asCopy) {
-    if (!Layout.shots(t)) return toast('Add at least one photo slot before saving.')
+    if (!Layout.shots(t)) return toast(trUI('Add at least one photo slot before saving.'))
     const src = templates.find(x => x.id === sourceId)
     const overwrite = !asCopy && src && !src.builtin
     try {
@@ -278,16 +278,16 @@ const Editor = (() => {
       sourceId = id
       refreshList()
       load(id)
-      toast(overwrite ? 'Layout saved.' : src?.builtin && !asCopy ? 'Built-in layouts are read-only, so this was saved as a new layout.' : 'Saved as a new layout.')
+      toast(overwrite ? trUI('Layout saved.') : src?.builtin && !asCopy ? trUI('Built-in layouts are read-only, so this was saved as a new layout.') : trUI('Saved as a new layout.'))
     } catch (err) {
-      toast(`Could not save: ${err.message}`)
+      toast(trUI('Could not save: {error}', { error: err.message }))
     }
   }
 
   async function remove() {
     const src = templates.find(x => x.id === sourceId)
-    if (!src || src.builtin) return toast('Built-in layouts cannot be deleted.')
-    if (!(await booth.confirm(`Delete the layout "${src.name}"? This cannot be undone.`))) return
+    if (!src || src.builtin) return toast(trUI('Built-in layouts cannot be deleted.'))
+    if (!(await booth.confirm(trUI('Delete the layout "{name}"? This cannot be undone.', { name: src.name })))) return
     await booth.deleteTemplate(src.id)
     await loadTemplates()
     sourceId = templates[0]?.id
@@ -296,10 +296,10 @@ const Editor = (() => {
   }
 
   async function use() {
-    if (!sourceId || dirty()) return toast('Save the layout first.')
+    if (!sourceId || dirty()) return toast(trUI('Save the layout first.'))
     settings = await booth.saveSettings({ ...settings, templateId: sourceId })
     await loadTemplates()
-    toast(`The booth now uses “${t.name}”.`)
+    toast(trUI('The booth now uses “{name}”.', { name: t.name }))
   }
 
   async function close() {

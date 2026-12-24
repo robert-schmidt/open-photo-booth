@@ -8,6 +8,7 @@ const Cameras = require('./cameras.js')
 const LocalShare = require('./local-share.js')
 const Update = require('./update.js')
 const Layout = require('./layout.js')
+const { uiSay, UI_LANGS } = require('./i18n.js')
 const crypto = require('node:crypto')
 
 const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp' }
@@ -22,7 +23,7 @@ const defaults = () => ({
   brandColor: '#ff4f6d', guestForm: 'off', formName: true, formEmail: true, formQuestion: '', formChoices: '', formConsent: 'I agree that the host of this event may contact me by email.',
   modePhoto: true, modeBoomerang: false, modeVideo: false, videoSeconds: 10, greenScreen: false, chromaTolerance: 50, guestSwap: false, swapDir: '', swapLive: false,
   outputDir: path.join(app.getPath('pictures'), 'Open Photo Booth'),
-  printer: '', copies: 1, autoPrint: false, print2up: true, kiosk: false, pin: '', autoInstall: false,
+  printer: '', copies: 1, autoPrint: false, print2up: true, kiosk: false, pin: '', autoInstall: false, uiLang: 'en',
 })
 const picked = new Set() // image files the user chose in a dialog; only these may be copied into templates
 const gotLock = app.requestSingleInstanceLock()
@@ -69,7 +70,10 @@ async function faceModel(name) {
 // swapReady: the face swap models are on this booth.
 async function readSettings() {
   const saved = await fs.readFile(settingsFile(), 'utf8').then(JSON.parse).catch(() => ({}))
-  return { ...(await Events.merge({ ...defaults(), ...saved })), swapReady: await swapReady() }
+  const s = await Events.merge({ ...defaults(), ...saved })
+  // An existing Spanish booth gets Spanish settings too the first time; after that App language is its own choice.
+  if (!saved.uiLang) s.uiLang = UI_LANGS[s.lang] ? s.lang : 'en'
+  return { ...s, swapReady: await swapReady() }
 }
 
 // Windows tools sometimes save template.xml as UTF-16.
@@ -91,18 +95,24 @@ async function listTemplates() {
   return out
 }
 
-async function print(file, widthIn, heightIn) {
+async function print(file, widthIn, heightIn, portraitPaper = false) {
   const s = await readSettings()
   if (!path.resolve(file).startsWith(path.resolve(s.outputDir) + path.sep)) return 'not a booth photo'
-  const html = path.join(os.tmpdir(), `opb-print-${Date.now()}.html`), page = Layout.printPage(widthIn, heightIn)
+  const html = path.join(os.tmpdir(), `opb-print-${Date.now()}.html`), page = Layout.printPage(widthIn, heightIn, portraitPaper)
   await fs.writeFile(html, `<!doctype html><style>${page.css}</style><img src="${pathToFileURL(file)}">`)
   const pw = new BrowserWindow({ show: false })
   try {
     await pw.loadFile(html)
-    return await new Promise(resolve => pw.webContents.print({
-      silent: !!s.printer, deviceName: s.printer || undefined, copies: s.copies, printBackground: true,
-      margins: { marginType: 'none' }, landscape: page.landscape, pageSize: page.pageSize,
-    }, (ok, reason) => resolve(ok ? null : reason)))
+    // Copies go to a chosen printer as a job each: some drivers ignore the number. The print dialog has its own.
+    const copies = Math.max(1, Math.floor(Number(s.copies)) || 1)
+    for (let i = 0; i < (s.printer ? copies : 1); i++) {
+      const err = await new Promise(resolve => pw.webContents.print({
+        silent: !!s.printer, deviceName: s.printer || undefined, copies: s.printer ? 1 : copies, printBackground: true,
+        margins: { marginType: 'none' }, landscape: page.landscape, pageSize: page.pageSize,
+      }, (ok, reason) => resolve(ok ? null : reason)))
+      if (err) return err
+    }
+    return null
   } finally {
     pw.destroy()
     fs.rm(html, { force: true })
@@ -184,7 +194,7 @@ ipcMain.handle('session:log', async (_e, entry) => Events.log(await readSettings
 ipcMain.handle('guest:save', async (_e, guest) => Events.guest(await readSettings(), { ...guest }))
 ipcMain.handle('templates:list', listTemplates)
 ipcMain.handle('templates:import', async () => {
-  const r = await dialog.showOpenDialog(win, { title: 'Choose a folder containing template.xml', properties: ['openDirectory'] })
+  const r = await dialog.showOpenDialog(win, { title: uiSay((await readSettings()).uiLang, 'Choose a folder containing template.xml'), properties: ['openDirectory'] })
   if (r.canceled) return null
   const src = r.filePaths[0]
   if (!(await exists(path.join(src, 'template.xml')))) return null
@@ -224,14 +234,15 @@ ipcMain.handle('template:asset', async (_e, id, rel) => {
   return null
 })
 ipcMain.handle('image:pick', async () => {
-  const r = await dialog.showOpenDialog(win, { properties: ['openFile'], filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp'] }] })
+  const r = await dialog.showOpenDialog(win, { properties: ['openFile'], filters: [{ name: uiSay((await readSettings()).uiLang, 'Images'), extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp'] }] })
   if (r.canceled) return null
   const file = r.filePaths[0]
   picked.add(file)
   return { name: path.basename(file), path: file, dataUrl: await dataUrl(file) }
 })
 ipcMain.handle('confirm', async (_e, message) => {
-  const r = await dialog.showMessageBox(win, { type: 'question', message, buttons: ['OK', 'Cancel'], defaultId: 0, cancelId: 1 })
+  const uiLang = (await readSettings()).uiLang
+  const r = await dialog.showMessageBox(win, { type: 'question', message, buttons: [uiSay(uiLang, 'OK'), uiSay(uiLang, 'Cancel')], defaultId: 0, cancelId: 1 })
   return r.response === 0
 })
 ipcMain.handle('photo:save', async (_e, name, data) => {
@@ -245,7 +256,7 @@ ipcMain.handle('photo:save', async (_e, name, data) => {
   return file
 })
 ipcMain.handle('printers:list', async () => (await win.webContents.getPrintersAsync()).map(p => ({ name: p.name, displayName: p.displayName })))
-ipcMain.handle('print', (_e, file, w, h) => print(file, w, h))
+ipcMain.handle('print', (_e, file, w, h, portraitPaper) => print(file, w, h, portraitPaper))
 ipcMain.handle('dialog:folder', async () => {
   const r = await dialog.showOpenDialog(win, { properties: ['openDirectory', 'createDirectory'] })
   return r.canceled ? null : r.filePaths[0]

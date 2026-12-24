@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Template Name="Two-photo strip (4×6)" Width="600" Height="1200" Resolution="300" BackgroundColor="#FFFFFFFF">
+  <Elements>
+    <Photo Name="Photo 1" PhotoNumber="1" Left="30" Top="80" Width="540" Height="460" ZIndex="0" />
+    <Photo Name="Photo 2" PhotoNumber="2" Left="30" Top="570" Width="540" Height="460" ZIndex="1" />
+    <Text Name="Event" Text="{event} · {date}" FontName="Georgia" FontSize="32" FontColor="#FF333333" TextAlignment="Center" Left="30" Top="1050" Width="540" Height="70" ZIndex="10" />
+  </Elements>
+</Template>

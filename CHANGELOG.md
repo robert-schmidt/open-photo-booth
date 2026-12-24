@@ -5,6 +5,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- **Two-photo strip layout** (2×4 inches): two photos one above the other, with the event and the date below. Three of them fill a 4×6 sheet, ready for a printer's 2-inch cut or for scissors. By [@jecs27](https://github.com/jecs27) ([#6](https://github.com/robert-schmidt/open-photo-booth/pull/6)).
+- **The settings, the setup guide and the layout editor in Spanish.** **Settings → Event → App language** chooses English or Español for the operator's screens on this booth. It is separate from each event's **Guests' language**, and your own event and layout names stay as you typed them. The setup guide starts by asking both languages. A booth whose guests' language is Spanish starts with Spanish settings. By [@jecs27](https://github.com/jecs27) (#6).
+- **Portrait 4×6 paper: DNP's QW410.** When that is the printer in use, sheets go out portrait, and a landscape one is turned to fit. Made from the printer's specifications and not yet tried on a real one: if you have a QW410, tell us how it prints. By [@jecs27](https://github.com/jecs27) (#6).
+
+### Changed
+
+- **Settings: Save & close appears when something changed**; until then the button says Close, and Enter no longer closes the settings without saving. By [@jecs27](https://github.com/jecs27) (#6).
+- **Print strips 2-up (4×6)** is now called **Fill a 4×6 sheet with strips**, since it also covers the new layout. It does the same as before for 2×6 strips, and keeps the setting you chose.
+
+### Fixed
+
+- **Copies are printed by printers whose driver ignores the number of copies.** With a printer chosen, each copy is now a print job of its own. By [@jecs27](https://github.com/jecs27) (#6).
+
 ## [0.5.3] - 2026-12-23
 
 ### Fixed

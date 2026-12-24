@@ -94,12 +94,13 @@ const Layout = (() => {
 
   // The page a w x h inch sheet prints on. Every sheet that isn't square goes out landscape, and a portrait one is turned a
   // quarter in the page: drivers whose paper is 6×4 landscape (DNP) crop a portrait page rather than turn it (issue #2).
-  function printPage(w, h) {
-    const long = Math.max(w, h), short = Math.min(w, h)
-    const img = h > w ? `width:${short}in;height:${long}in;transform-origin:0 0;transform:translateX(${long}in) rotate(90deg)` : 'width:100%;height:100%'
+  // On portrait 4×6 paper (DNP's QW410) it's the other way round: the page is portrait, and a landscape sheet is turned.
+  function printPage(w, h, portraitPaper = false) {
+    const long = Math.max(w, h), short = Math.min(w, h), turned = portraitPaper ? w > h : h > w
+    const img = turned ? `width:${w}in;height:${h}in;transform-origin:0 0;transform:translateX(${h}in) rotate(90deg)` : 'width:100%;height:100%'
     return {
-      css: `@page{margin:0}html,body{margin:0;height:100%;overflow:hidden}img{${img};object-fit:contain;display:block}`,
-      landscape: w !== h,
+      css: `@page{${portraitPaper ? `size:${short}in ${long}in;` : ''}margin:0}html,body{margin:0;height:100%;overflow:hidden}img{${img};object-fit:contain;display:block}`,
+      landscape: !portraitPaper && w !== h,
       pageSize: { width: Math.round(short * 25400), height: Math.round(long * 25400) }, // microns
     }
   }
