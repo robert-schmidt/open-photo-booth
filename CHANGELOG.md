@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-25
+
 ### Added
 
 - **Two-photo strip layout** (2×4 inches): two photos one above the other, with the event and the date below. Three of them fill a 4×6 sheet, ready for a printer's 2-inch cut or for scissors. By [@jecs27](https://github.com/jecs27) ([#6](https://github.com/robert-schmidt/open-photo-booth/pull/6)).
@@ -174,7 +176,8 @@ First public release.
 - **Input:** `Space`/`Enter` start a session, for USB buttons and foot pedals.
 - **Installers:** macOS (Apple Silicon and Intel, ad-hoc signed) and Windows, built and published by GitHub Actions.
 
-[Unreleased]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.5.3...HEAD
+[Unreleased]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.5.3...v0.6.0
 [0.5.3]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.5.0...v0.5.1
