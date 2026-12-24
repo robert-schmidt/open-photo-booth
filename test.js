@@ -172,7 +172,7 @@ assert.equal(E.cube('hello'), null)
   const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8'), used = new Set()
   for (const m of html.matchAll(/<\w+[^>]*\sdata-ui(?=[\s>])[^>]*>([^<]+)</g)) used.add(dec(m[1].trim()))
   for (const m of html.matchAll(/data-ui-(?:placeholder|label|title)="([^"]*)"/g)) used.add(dec(m[1]))
-  for (const f of ['app.js', 'editor.js', 'setup.js', 'events-ui.js', 'update-ui.js', 'swap.js', 'camera.js']) {
+  for (const f of fs.readdirSync(__dirname).filter(f => f.endsWith('.js') && !/^(test|i18n.*)\.js$/.test(f))) {
     const js = fs.readFileSync(path.join(__dirname, f), 'utf8')
     for (let at = js.indexOf('trUI('); at >= 0; at = js.indexOf('trUI(', at + 1)) {
       if (/[\w.$]/.test(js[at - 1])) continue
