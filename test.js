@@ -197,7 +197,8 @@ assert.equal(E.cube('hello'), null)
       }
     }
   }
-  // Texts that reach trUI through a variable (labels in tables, sizes, model notes, and the long terms).
+  for (const m of fs.readFileSync(path.join(__dirname, 'site/cameras.js'), 'utf8').matchAll(/note: '((?:[^'\\]|\\.)*)'/g)) used.add(m[1].replaceAll("\\'", "'"))
+  // Texts that reach trUI through a variable (labels in tables, sizes, and the long terms).
   const dynamic = [
     'X', 'Y', 'Font', 'Photo', 'QRCode', '2×6 strip', '4×6 landscape', '4×6 portrait', '5×7 landscape', '5×7 portrait', 'Square 4×4', '6×8 portrait',
     'Name', 'Width', 'Height', 'Rotation °', 'Opacity %', 'Border width', 'Border color', 'Shadow', 'Shadow color', 'Shadow distance', 'Shadow blur', 'Shadow angle °',
@@ -207,8 +208,6 @@ assert.equal(E.cube('hello'), null)
     '✍️ Draw and sign on their photos', '🎭 Face swap: their face in your posters and characters', '📱 On their phone, by QR code (same Wi-Fi as the booth)',
     '🖨️ Printed automatically', '🎬 Video messages', 'Exposure mode', 'ISO', 'Auto ISO', 'Shutter speed', 'Aperture', 'Brightness (+/−)', 'White balance', 'Flash', 'Flash strength', 'Live view',
     'Flash: ready. ', 'Flash: charging. ', 'No flash found on the camera. Studio flashes on a trigger still fire: use M (manual) for those. ',
-    "Set the camera's USB mode to Remote Shoot (PC Remote).", 'Quit NX Tether and Camera Control Pro first.',
-    "On a Mac, through the open-source libgphoto2: experimental, and not yet tried on real cameras. Quit the maker's own tethering app first. Otherwise use the camera's webcam mode or an HDMI capture card.",
     "Guests scan a QR code on the booth and get their photo from this computer: nothing goes online. Their phones must be on the same Wi-Fi as it (a venue's guest Wi-Fi often keeps devices apart: your own router or this computer's hotspot always works). The links work while the app is open.",
     'Before the booth controls your camera:\n\n• A camera\'s maker may stop covering it under warranty once it has been controlled by software like this. Sony says so for its cameras.\n• The makers\' terms forbid using the camera software for weapons or military purposes.\n• Open Photo Booth is not made, endorsed or supported by Sony, Nikon or any camera maker.\n\nControl this camera?',
     'Classic strip', 'Two-photo strip (4×6)', 'Postcard: one large, three small', 'Grid of four', 'Single photo',
