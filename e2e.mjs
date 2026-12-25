@@ -126,6 +126,7 @@ try {
   assert.ok(await evaluate(`document.querySelectorAll('.setup-tool input').length === 10 && !document.querySelector('.setup-tool input:disabled')`), 'every tool is on offer')
   await evaluate(`${tool('Boomerangs')}.querySelector('input').click()`)
   await clean(); await shot('setup-guests.jpg')
+  assert.ok(await evaluate(`(t => t.scrollHeight <= t.clientHeight)(document.querySelector('#setupTools'))`), 'what guests can do fits the window: nothing to scroll')
   await evaluate(`document.querySelector('#setupNext').click()`)
   assert.equal(await evaluate(`document.querySelector('#setupNext').textContent`), 'Start the booth')
   await evaluate(`document.querySelector('#setupNext').click()`)
@@ -686,8 +687,12 @@ try {
   await until('document.querySelector("#settings").open')
   await evaluate(`booth.saveSettings({ ...settings, pin: '' }).then(s => { settings = s })`)
   console.log('pin ok')
-  await evaluate(`showSection('Start screen')`); await clean(); await sleep(400)
+  // The README's picture: without the test's made-up update.
+  const news = hidden => evaluate(`document.querySelector('#updateNews').hidden = ${hidden}`)
+  const hadNews = !(await evaluate(`document.querySelector('#updateNews').hidden`))
+  await evaluate(`showSection('Start screen')`); await news(true); await clean(); await sleep(400)
   await shot('settings.jpg')
+  if (hadNews) await news(false)
   assert.ok(await evaluate(`document.querySelector('#settingsHint').hidden && localStorage.getItem('settingsFound') === '1'`), 'the hint goes once the settings are found')
   const { version } = JSON.parse(await fs.readFile(path.join(import.meta.dirname, 'package.json'), 'utf8'))
   assert.equal(await evaluate(`document.querySelector('#version').textContent`), `Open Photo Booth ${version}`)
@@ -707,6 +712,8 @@ try {
   assert.ok(await evaluate(`!saveSettings.hidden && saveSettings.textContent === 'Save & close' && cancelSettings.textContent === 'Cancel'`), 'a change reveals Save & close')
   await evaluate(`(() => { const i = $('#eventName'); i.value = i.value.slice(0, -1); i.dispatchEvent(new Event('input', { bubbles: true })) })()`)
   assert.ok(await evaluate(`saveSettings.hidden && cancelSettings.textContent === 'Close'`), 'restoring the value hides Save & close again')
+  // Two questions one right after the other each get their own answer.
+  assert.deepEqual(await evaluate(`(() => { const a = ask('1', 'x'); document.querySelector('#confirm button').click(); const b = ask('2', 'y'); document.querySelector('#confirmYes').click(); return Promise.all([a, b]) })()`), [false, true])
   // Esc with changes that aren't saved asks first; the answer it takes for granted is to stay.
   const esc = () => cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
   const wasName = await evaluate('settings.eventName')
@@ -822,6 +829,7 @@ try {
     await evaluate(`document.querySelector('#updateNews').click()`)
     assert.ok(await evaluate(`!!document.querySelector('#updateNow').offsetParent`), 'the line leads to the update')
     await clean(); await shot('settings-update.jpg')
+    assert.ok(await evaluate(`(t => t.scrollHeight <= t.clientHeight)(document.querySelector('#settings .side'))`), 'the whole menu fits the window, the new version and Quit included')
     // The operator starts it: it is downloaded and its checksum checked (this one fails, so nothing installs).
     await evaluate(`document.querySelector('#updateNow').click()`)
     await until(`booth.update.status().then(s => s.state === 'failed' && s.version === '99.0.0')`, 30000)

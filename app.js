@@ -25,9 +25,11 @@ function ask(text, yes, danger) {
   $('#confirmText').textContent = text
   $('#confirmYes').textContent = yes
   $('#confirmYes').className = danger ? 'danger' : 'primary'
-  d.returnValue = '' // Esc leaves it as it is
   d.showModal()
-  return new Promise(resolve => d.addEventListener('close', () => resolve(d.returnValue === 'yes'), { once: true }))
+  return new Promise(resolve => {
+    d.firstElementChild.onsubmit = e => resolve(e.submitter.value === 'yes') // taken at the click: 'close' comes later, maybe when the next question is up
+    d.onclose = () => d.open || resolve(false) // Esc
+  })
 }
 
 const show = screen => {

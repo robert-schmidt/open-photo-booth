@@ -196,9 +196,9 @@
   .setup-layouts .look img { aspect-ratio: auto; height: 150px; object-fit: contain; background: var(--well); }
   .setup-layouts .look { background: var(--card); }
   .setup-layouts .look.on { background: var(--accent); }
-  .setup-tools { display: grid; grid-template: auto 1fr / 1fr 1fr; gap: 14px; align-items: start; max-height: 58vh; overflow: auto; }
+  .setup-tools { display: grid; grid-template: auto 1fr / 1fr 1fr; gap: 14px; align-items: start; max-height: 62vh; overflow: auto; }
   .setup-tools > :nth-child(2) { grid-area: 1 / 2 / span 2; } /* what guests make, and how they get it, on the left */
-  .setup-tool { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 11px 0; font-size: 1.02rem; cursor: pointer; }
+  .setup-tool { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 9px 0; font-size: 1.02rem; cursor: pointer; }
   .setup-tool + .setup-tool, .hint + .setup-tool { border-top: 1px solid var(--guests-line); }
   .setup-tool span { flex: 1; min-width: 180px; }
   .setup-tool button { order: 1; margin-right: auto; }
@@ -268,10 +268,10 @@
   #settingsForm .side { grid-area: side; display: flex; flex-direction: column; gap: 10px; padding: 20px 12px 14px; border-right: 1px solid var(--line); background: var(--side); overflow-y: auto; }
   #settingsForm .side h2 { margin: 0 10px; }
   #settingsNav { display: grid; gap: 1px; margin-bottom: auto; }
-  #settingsNav p { margin: 12px 10px 3px; color: var(--mute); font-size: .85rem; }
+  #settingsNav p { margin: 9px 10px 2px; color: var(--mute); font-size: .85rem; }
   #updateNews { padding: 8px 12px; border-radius: 10px; font-size: .9rem; background: var(--accent); border-color: var(--accent); color: var(--on-accent); white-space: normal; text-align: left; }
   #corner.news::after { content: ""; position: absolute; top: 2px; right: 2px; width: 13px; height: 13px; border-radius: 50%; background: var(--accent); border: 2px solid #000; }
-  #settingsNav button { display: flex; align-items: center; gap: 11px; padding: 5px 10px; border: 0; border-radius: 10px; background: none; color: var(--soft); font-size: .98rem; text-align: left; white-space: nowrap; }
+  #settingsNav button { display: flex; align-items: center; gap: 11px; padding: 4px 10px; border: 0; border-radius: 10px; background: none; color: var(--soft); font-size: .98rem; text-align: left; white-space: nowrap; }
   #settingsNav button:focus-visible { outline-offset: -2px; }
   #settingsNav button:hover { background: rgba(255,255,255,.06); }
   #settingsNav button[aria-current] { background: var(--raise); color: #fff; font-weight: 600; }
