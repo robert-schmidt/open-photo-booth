@@ -1,6 +1,6 @@
 // The guests' screens in other languages (Settings → Event → Guests' language). The English text is the key: a text
 // without a row here, or a language without one, shows in English. The operator's screens have their own English /
-// Spanish table below (Settings → Event → App language).
+// Spanish table below (Settings → This computer → App language).
 // Loaded by the page (LANGS, tr, translatePage) and by local-share.js for the page on a guest's phone (say). A build
 // with guest screens of its own adds their rows to TEXTS from a file named i18n-<something>.js (test.js reads those too).
 const LANGS = { en: 'English', de: 'Deutsch', fr: 'Français', es: 'Español', it: 'Italiano', ro: 'Română' }
@@ -8,6 +8,7 @@ const LANGS = { en: 'English', de: 'Deutsch', fr: 'Français', es: 'Español', i
 // part of its key: say() keeps them. {n} and the like are filled in by say().
 const TEXTS = {
   // Start screen and the session
+  'What would you like to make?': ['Was soll es werden?', 'Que voulez-vous faire ?', '¿Qué quieres hacer?', 'Che cosa vuoi fare?', 'Ce vrei să faci?'],
   'Touch to start': ['Zum Starten tippen', 'Touchez pour commencer', 'Toca para empezar', 'Tocca per iniziare', 'Atinge pentru a începe'],
   'Photos': ['Fotos', 'Photos', 'Fotos', 'Foto', 'Fotografii'],
   'Boomerang': ['Boomerang', 'Boomerang', 'Boomerang', 'Boomerang', 'Boomerang'],
@@ -111,12 +112,23 @@ const UI_TEXTS = {
   'Settings': 'Ajustes',
   'Settings sections': 'Secciones de ajustes',
   'Set up your booth here, or press': 'Configura tu cabina aquí o pulsa',
+  'Your event': 'Tu evento',
+  'Guests': 'Invitados',
+  'The booth': 'La cabina',
+  'Blue boxes are what your guests see and use. Amber boxes use the internet. The rest is how the booth works.': 'Los recuadros azules son lo que ven y usan tus invitados. Los ámbar usan internet. El resto es cómo funciona la cabina.',
+  "Your changes to the settings aren't saved.": 'Los cambios en los ajustes no están guardados.',
+  'Leave without saving': 'Salir sin guardar',
   // Event settings
   'Event': 'Evento',
   'Language': 'Idioma',
   'Choose the language of the settings and the language your guests see.': 'Elige el idioma de los ajustes y el idioma que verán los invitados.',
+  'Event in use': 'Evento en uso',
+  'What guests see': 'Lo que ven los invitados',
   'New': 'Nuevo',
   'Remove': 'Quitar',
+  'Remove event': 'Quitar evento',
+  'Start screen': 'Pantalla de inicio',
+  'How it looks': 'Aspecto',
   'Event name': 'Nombre del evento',
   'Start button text': 'Texto del botón de inicio',
   'Your colour': 'Tu color',
@@ -135,6 +147,7 @@ const UI_TEXTS = {
   // Camera settings
   'Camera': 'Cámara',
   'Camera settings': 'Ajustes de cámara',
+  'Control this camera': 'Controlar esta cámara',
   'Test shot': 'Foto de prueba',
   'Auto': 'Auto',
   'Set exposure from test shots': 'Ajustar exposición con fotos de prueba',
@@ -146,6 +159,8 @@ const UI_TEXTS = {
   'Layout': 'Diseño',
   'Import…': 'Importar…',
   'Edit layouts…': 'Editar diseños…',
+  'Look': 'Aspecto',
+  'Taking the photos': 'Al hacer las fotos',
   'Default look': 'Aspecto por defecto',
   'Your looks (folder of .cube colour presets)': 'Tus aspectos (carpeta de preajustes de color .cube)',
   'Optional: film looks, brand colours': 'Opcional: aspectos de película, colores de marca',
@@ -170,13 +185,15 @@ const UI_TEXTS = {
   'Pause between photos (s)': 'Pausa entre fotos (s)',
   'Finish after no touch for (s)': 'Terminar tras estar sin tocar (s)',
   'Save photos to': 'Guardar fotos en',
-  'Guests can make': 'Pueden crear',
+  'Guests can make': 'Los invitados pueden crear',
   '📸 Photos': '📸 Fotos',
   '🔁 Boomerangs': '🔁 Boomerangs',
   '🎬 Video messages': '🎬 Mensajes de vídeo',
   '🎬 Video messages, with sound': '🎬 Mensajes de vídeo, con sonido',
   'Video length (s)': 'Duración del vídeo (s)',
   'Guest tools': 'Herramientas',
+  'What guests find on the editing screen, after their photos.': 'Lo que los invitados encuentran en la pantalla de edición, después de sus fotos.',
+  'Your own backgrounds are under Photos.': 'Tus propios fondos están en Fotos.',
   'Guests pick a look': 'Los invitados eligen un aspecto',
   'Guests retake a single photo': 'Los invitados repiten una sola foto',
   'Guests change the background': 'Los invitados cambian el fondo',
@@ -187,7 +204,10 @@ const UI_TEXTS = {
   'Optional: logos, hashtags, props': 'Opcional: logos, hashtags, accesorios',
   'Guests draw and sign on their photos': 'Los invitados dibujan y firman en sus fotos',
   'Guests get their photo on their phone (QR code, same Wi-Fi)': 'Los invitados reciben su foto en el móvil (código QR, misma Wi-Fi)',
+  'Sharing': 'Compartir',
   'Guest details': 'Datos invitados',
+  'Who they are': 'Quiénes son',
+  'One question of yours': 'Una pregunta tuya',
   "A short form on the booth's screen: who your guests are, and one question of yours. Guests can always skip it. What they send is saved as": 'Un formulario breve en la pantalla de la cabina: quiénes son tus invitados y una pregunta tuya. Los invitados siempre pueden omitirlo. Lo que envían se guarda como',
   "in the event's photos folder (": 'en la carpeta de fotos del evento (',
   '), which opens in any spreadsheet.': '), que se abre en cualquier hoja de cálculo.',
@@ -218,7 +238,8 @@ const UI_TEXTS = {
   'Fill a 4×6 sheet with strips': 'Llenar una hoja 4×6 con tiras',
   'Two 2×6 strips side by side, or three 2×4 strips, to cut apart. Off: one strip a print, for a printer that takes strips as they are.': 'Dos tiras 2×6 una al lado de la otra, o tres tiras 2×4, para cortarlas. Desactivado: una tira por impresión, para una impresora que admite tiras tal cual.',
   'Print automatically': 'Imprimir automáticamente',
-  'Admin': 'Administración',
+  'This computer': 'Este ordenador',
+  'At an event': 'En un evento',
   'Everything in this panel is for you, not your guests. At an event, lock it with a PIN and fill the screen.': 'Todo este panel es para ti, no para tus invitados. En un evento, bloquéalo con un PIN y ponlo a pantalla completa.',
   'Settings PIN': 'PIN de ajustes',
   'Leave empty for no PIN': 'Déjalo vacío para no usar PIN',
@@ -233,7 +254,7 @@ const UI_TEXTS = {
   'Looking for more?': '¿Buscas más?',
   'Try Boothini ↗': 'Probar Boothini ↗',
   "Boothini is this booth with online extras: AI magic that turns guests' photos into pop art, anime or an oil painting, and photos to phones from anywhere, by QR code, by email and on an event gallery page. That app is free too: credits pay for the online extras, only when you use them.": 'Boothini es esta cabina con extras en línea: magia de IA que convierte las fotos de los invitados en pop art, anime o un óleo, y fotos al móvil desde cualquier lugar, por código QR, por correo y en la galería del evento. Esa app también es gratis: los créditos pagan los extras en línea, solo cuando los usas.',
-  'Before the booth controls your camera:\n\n• A camera\'s maker may stop covering it under warranty once it has been controlled by software like this. Sony says so for its cameras.\n• The makers\' terms forbid using the camera software for weapons or military purposes.\n• Open Photo Booth is not made, endorsed or supported by Sony, Nikon or any camera maker.\n\nControl this camera?': 'Antes de que la cabina controle tu cámara:\n\n• El fabricante puede dejar de cubrir la cámara en garantía si se controla con software como este. Sony lo indica para sus cámaras.\n• Las condiciones de los fabricantes prohíben usar el software de sus cámaras para armas o fines militares.\n• Open Photo Booth no está hecho, avalado ni soportado por Sony, Nikon ni ningún fabricante de cámaras.\n\n¿Controlar esta cámara?',
+  'Before the booth controls your camera:\n\n• A camera\'s maker may stop covering it under warranty once it has been controlled by software like this. Sony says so for its cameras.\n• The makers\' terms forbid using the camera software for weapons or military purposes.\n• Open Photo Booth is not made, endorsed or supported by Sony, Nikon or any camera maker.': 'Antes de que la cabina controle tu cámara:\n\n• El fabricante puede dejar de cubrir la cámara en garantía si se controla con software como este. Sony lo indica para sus cámaras.\n• Las condiciones de los fabricantes prohíben usar el software de sus cámaras para armas o fines militares.\n• Open Photo Booth no está hecho, avalado ni soportado por Sony, Nikon ni ningún fabricante de cámaras.',
   "Set the camera's USB mode to Remote Shoot (PC Remote).": 'Pon el modo USB de la cámara en Disparo remoto (PC Remote).',
   'Quit NX Tether and Camera Control Pro first.': 'Cierra antes NX Tether y Camera Control Pro.',
   "On a Mac, through the open-source libgphoto2: experimental, and not yet tried on real cameras. Quit the maker's own tethering app first. Otherwise use the camera's webcam mode or an HDMI capture card.": 'En Mac, mediante libgphoto2 de código abierto: experimental y aún sin probar en cámaras reales. Cierra antes la app de conexión del fabricante. Si no, usa el modo webcam de la cámara o una capturadora HDMI.',
@@ -388,7 +409,16 @@ const UI_TEXTS = {
   'Image': 'Imagen',
   'Rectangle': 'Rectángulo',
   'Ellipse': 'Elipse',
-  'Click to select · drag to move · drag the corner square to resize (Shift keeps proportions) · arrow keys nudge (Shift = 10px) · Delete removes · Ctrl/Cmd+D duplicates · Ctrl/Cmd+Z undo · Ctrl/Cmd+S save. Click empty space to edit the layout itself.': 'Haz clic para seleccionar · arrastra para mover · arrastra el cuadrado de la esquina para cambiar el tamaño (Mayús mantiene las proporciones) · las flechas mueven (Mayús = 10 px) · Supr borra · Ctrl/Cmd+D duplica · Ctrl/Cmd+Z deshace · Ctrl/Cmd+S guarda. Haz clic en un espacio vacío para editar el propio diseño.',
+  'Mouse and keys': 'Ratón y teclado',
+  'Click an element to select it, drag it to move it.': 'Haz clic en un elemento para seleccionarlo; arrástralo para moverlo.',
+  'Drag its corner square to resize it. Shift keeps its proportions.': 'Arrastra el cuadrado de su esquina para cambiar el tamaño. Mayús mantiene las proporciones.',
+  'Click beside it to edit the layout itself.': 'Haz clic fuera para editar el propio diseño.',
+  'Arrow keys move it by 1 pixel, with Shift by 10.': 'Las flechas lo mueven 1 píxel; con Mayús, 10.',
+  'Delete removes it, Ctrl/Cmd+D duplicates it.': 'Supr lo elimina; Ctrl/Cmd+D lo duplica.',
+  'Ctrl/Cmd+Z undoes, Ctrl/Cmd+S saves.': 'Ctrl/Cmd+Z deshace; Ctrl/Cmd+S guarda.',
+  'Arrange': 'Ordenar',
+  'Position and size': 'Posición y tamaño',
+  'Border and shadow': 'Borde y sombra',
   'Duplicate': 'Duplicar',
   'To front': 'Al frente',
   'Forward': 'Adelante',
@@ -449,6 +479,8 @@ const UI_TEXTS = {
   'Built-in layouts are read-only, so this was saved as a new layout.': 'Los diseños incluidos son de solo lectura, así que se guardó como un diseño nuevo.',
   'Saved as a new layout.': 'Guardado como diseño nuevo.',
   'Could not save: {error}': 'No se pudo guardar: {error}',
+  'Discard changes': 'Descartar cambios',
+  'Delete layout': 'Eliminar diseño',
   'Built-in layouts cannot be deleted.': 'Los diseños incluidos no se pueden eliminar.',
   'Delete the layout "{name}"? This cannot be undone.': '¿Eliminar el diseño "{name}"? No se puede deshacer.',
   'Save the layout first.': 'Guarda el diseño primero.',
@@ -487,7 +519,7 @@ function translatePage(lang) {
   for (const el of document.querySelectorAll('[data-tr-label]')) el.ariaLabel = tr(el.dataset.trLabel ||= el.ariaLabel)
 }
 
-// The operator's screens have their own language (Settings → Event → App language), apart from the guests' language.
+// The operator's screens have their own language (Settings → This computer → App language), apart from the guests' language.
 function translateUI(lang) {
   uiLang = lang in UI_LANGS ? lang : 'en'
   for (const el of document.querySelectorAll('[data-ui]')) el.textContent = trUI(el.dataset.ui ||= el.textContent)

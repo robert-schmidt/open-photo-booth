@@ -33,20 +33,24 @@ const Setup = (() => {
   }
 
   function tools() {
-    $('#setupTools').replaceChildren(...TOOLS.flatMap(([title, items]) => [Object.assign(document.createElement('h3'), { textContent: trUI(title) }), ...items.flatMap(([key, label]) => {
-      const row = Object.assign(document.createElement('label'), { className: 'setup-tool' })
-      const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: !!draft[key] })
-      box.onchange = () => { draft[key] = box.checked; tools() }
-      row.append(Object.assign(document.createElement('span'), { textContent: trUI(label) }))
-      if (key === 'guestSwap' && draft.guestSwap) {
-        const pick = Object.assign(document.createElement('button'), { type: 'button', textContent: draft.swapDir ? trUI('Scenes chosen ✓') : trUI('Choose scenes…') })
-        pick.onclick = async e => { e.preventDefault(); draft.swapDir = (await booth.chooseFolder()) || draft.swapDir; tools() }
-        row.append(pick)
-      }
-      row.append(box)
-      const note = key === 'guestSwap' && draft.guestSwap && !settings.swapReady
-      return note ? [row, Object.assign(document.createElement('p'), { className: 'hint', textContent: trUI('Face swap downloads its models once, when you finish this guide: about 450 to 700 MB, so the booth needs internet this one time. The start screen shows the progress.') })] : [row]
-    })]))
+    $('#setupTools').replaceChildren(...TOOLS.map(([title, items]) => {
+      const card = Object.assign(document.createElement('div'), { className: 'card guests' })
+      card.append(Object.assign(document.createElement('h4'), { textContent: trUI(title) }), ...items.flatMap(([key, label]) => {
+        const row = Object.assign(document.createElement('label'), { className: 'setup-tool' })
+        const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: !!draft[key] })
+        box.onchange = () => { draft[key] = box.checked; if (key === 'guestSwap') tools() } // its scenes and its note
+        row.append(Object.assign(document.createElement('span'), { textContent: trUI(label) }))
+        if (key === 'guestSwap' && draft.guestSwap) {
+          const pick = Object.assign(document.createElement('button'), { type: 'button', textContent: draft.swapDir ? trUI('Scenes chosen ✓') : trUI('Choose scenes…') })
+          pick.onclick = async e => { e.preventDefault(); draft.swapDir = (await booth.chooseFolder()) || draft.swapDir; tools() }
+          row.append(pick)
+        }
+        row.append(box)
+        const note = key === 'guestSwap' && draft.guestSwap && !settings.swapReady
+        return note ? [row, Object.assign(document.createElement('p'), { className: 'hint', textContent: trUI('Face swap downloads its models once, when you finish this guide: about 450 to 700 MB, so the booth needs internet this one time. The start screen shows the progress.') })] : [row]
+      }))
+      return card
+    }))
   }
 
   // From the current event's settings, so finishing without changes keeps everything as it was.

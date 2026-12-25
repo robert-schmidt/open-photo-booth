@@ -1,4 +1,4 @@
-/* global booth, $, fill, form, toast, sleep, current, settings: writable, applySettings, openSettings, saveForm, AI, Swap, Setup, trUI */
+/* global booth, $, fill, form, toast, sleep, current, settings: writable, applySettings, openSettings, saveForm, AI, Swap, Setup, ask, trUI */
 // The event picker in the settings. Events live in events.js (main process).
 const Events = (() => {
   const count = (n, kind) => trUI(n === 1 ? `{n} ${kind}` : `{n} ${kind}s`, { n })
@@ -11,7 +11,7 @@ const Events = (() => {
     $('#eventId').value = settings.eventId
     $('#removeEvent').disabled = events.length < 2
     const e = events.find(e => e.id === settings.eventId)
-    $('#eventStats').textContent = e ? `${count(e.sessions, 'session')} · ${count(e.prints, 'print')}` : ''
+    $('#eventStats').textContent = e ? `${count(e.sessions, 'session')}, ${count(e.prints, 'print')}` : ''
   }
 
   // Edits made to the event being left are kept, as if Save had been pressed first. The last guest's photos finish
@@ -53,7 +53,7 @@ const Events = (() => {
     if (more) await openSettings()
   })
   $('#removeEvent').onclick = async () => {
-    if (await booth.confirm(trUI('Remove "{name}" from the list? Its photos stay in their folder.', { name: settings.eventName }))) go(() => booth.removeEvent(settings.eventId))
+    if (await ask(trUI('Remove "{name}" from the list? Its photos stay in their folder.', { name: settings.eventName }), trUI('Remove event'), true)) go(() => booth.removeEvent(settings.eventId))
   }
 
   // After the camera has started; during the setup guide there are no settings yet, so it waits.

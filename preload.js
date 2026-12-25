@@ -9,7 +9,6 @@ contextBridge.exposeInMainWorld('booth', {
   deleteTemplate: id => ipcRenderer.invoke('templates:delete', id),
   templateAsset: (id, rel) => ipcRenderer.invoke('template:asset', id, rel),
   pickImage: () => ipcRenderer.invoke('image:pick'),
-  confirm: message => ipcRenderer.invoke('confirm', message),
   savePhoto: (name, data) => ipcRenderer.invoke('photo:save', name, data),
   listPrinters: () => ipcRenderer.invoke('printers:list'),
   print: (file, widthIn, heightIn, portraitPaper) => ipcRenderer.invoke('print', file, widthIn, heightIn, portraitPaper),

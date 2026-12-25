@@ -150,47 +150,67 @@ Change a setting and **Save & close** (or **Guardar y cerrar**) appears in the f
 
 <p align="center"><img src="docs/settings.jpg" width="720" alt="Settings"></p>
 
+The menu has three parts, and each page is a few boxes. A box's colour says what is in it: **blue** is what your guests see and use, **amber** uses the internet, and the rest is how the booth works.
+
+#### Your event
+
+**Event**, **Start screen** and **Photos**: what the event is called, what guests are offered first, and what their photos look like.
+
 | Setting | What it does |
 |---|---|
 | **Event**, **New**, **Remove** | The event in use. **New** starts another one as a copy of the current event and opens the setup guide. **Remove** takes an event off the list; its photos stay |
 | **Event name** | Shown on the start screen, used for `{event}` in layouts and in the name of this event's photo folder |
-| **Start button text** | The text on the start button ("Touch to start", "Tap for photos!", in any language) |
-| **Your colour** | The colour of the buttons on the guests' screens and on the page a QR code opens on their phone, per event |
 | **Guests' language** | The guests' screens in English, German, French, Spanish, Italian or Romanian, per event: buttons, hints, the countdown texts and the page a QR code opens on a phone. Your own texts stay as typed. |
-| **App language** | The operator's screens (settings, setup guide and layout editor) in English or Español, for this booth. It doesn't change the event's **Guests' language**. |
-| **Guest details** | A short form on the booth's screen, before or after the photos: a name, an email address and one question of yours, typed or picked from your answers. It has its own on-screen keyboard, guests can always skip it, and an email address is only kept with a tick under the sentence you wrote for it. Everything goes to `guests.csv` in the event's photos folder, ready for a spreadsheet. |
+| **Your colour** | The colour of the buttons on the guests' screens and on the page a QR code opens on their phone, per event |
+| **Guests can make** | Photos, boomerangs, video messages (and the video's length) |
+| **Start button text** | The text on the start button ("Touch to start", "Tap for photos!", in any language) |
 | **Start screen pictures** | A folder of images shown on the start screen in place of the camera view: one is a background, several play as a slideshow until a guest starts. (Not with live face swap characters, where guests need to see themselves) |
-| **Camera** | Which camera to use. A camera the booth controls is marked *controlled over USB*; the line below says what the camera in use delivers, and **Test shot** takes one photo with it |
-| **Microphone** | For video messages |
-| **Mirror camera** | Flips the preview and photos like a mirror (what most guests expect) |
-| **Layout** | The layout used for sessions; the preview below updates as you choose. **Import…** adds a template folder; **Edit layouts…** opens the layout editor |
+| **This event's photos on the start screen** | The event's newest twelve photos play as a slideshow on the start screen, after your own pictures if there are any. Every guest then sees earlier guests' photos, so it is off unless you turn it on |
+| **Layout** | The layout used for sessions; the preview next to it updates as you choose. **Import…** adds a template folder; **Edit layouts…** opens the layout editor |
 | **Default look** | The look photos start with; guests can change it if **Guests pick a look** is on |
-| **Auto-enhance photos** | Fixes washed-out or tinted photos automatically |
 | **Glam** | Skin smoothing: off, light or strong |
+| **Auto-enhance photos** | Fixes washed-out or tinted photos automatically |
+| **Your looks** | A folder of `.cube` colour presets (3D LUTs, as Resolve, Photoshop and most grading tools export). Each file becomes a look, named after the file, for guests and as the event's default look: on photos, boomerangs and videos |
 | **Default background** | Replaces what's behind the guests, with no green screen needed |
 | **Green screen**, **tolerance** | For a real green backdrop: how much green is cut out |
-| **Pick the frame without blinks** | Takes a few frames per photo and keeps the best |
 | **Countdown** | Seconds counted down before each photo (0 = instant) |
 | **Pause between photos** | Seconds between shots in a multi-photo session so guests can change poses |
 | **Finish after no touch for** | Seconds of no touch before the editing screen finishes on its own |
-| **Save photos to** | The main photos folder; each event gets a subfolder |
-| **Guests can make** | Photos, boomerangs, video messages (and the video's length) |
-| **This event's photos on the start screen** | The event's newest twelve photos play as a slideshow on the start screen, after your own pictures if there are any. Every guest then sees earlier guests' photos, so it is off unless you turn it on |
-| **Your looks** | A folder of `.cube` colour presets (3D LUTs, as Resolve, Photoshop and most grading tools export). Each file becomes a look, named after the file, for guests and as the event's default look: on photos, boomerangs and videos |
-| **Guest tools** | Which tools guests see: looks, retake, backgrounds, stickers, drawing. Fewer tools keep a long queue moving. Point **Your backgrounds** and **Your stickers** at folders of your own images. With **draw and sign** on, guests write on their photos with a finger, in six colours and three pen widths |
+| **Pick the frame without blinks** | Takes a few frames per photo and keeps the best |
+
+#### Guests
+
+**Guest tools**, **Face swap** (see [Face swap](#face-swap)), **Sharing** and **Guest details**: what guests can do with their photos, and how they get them.
+
+| Setting | What it does |
+|---|---|
+| **Guest tools** | Which tools guests see: looks, retake, backgrounds, stickers, drawing. Fewer tools keep a long queue moving. Point **Your stickers** (here) and **Your backgrounds** (under **Photos**) at folders of your own images. With **draw and sign** on, guests write on their photos with a finger, in six colours and three pen widths |
 | **Guests get their photo on their phone** | A **Share** button on the editing screen shows a QR code; scanning it opens the photo, boomerang or video on the guest's phone, served by this computer. See [Photos to phones](#photos-to-phones) |
+| **Guest details** | A short form on the booth's screen, before or after the photos: a name, an email address and one question of yours, typed or picked from your answers. It has its own on-screen keyboard, guests can always skip it, and an email address is only kept with a tick under the sentence you wrote for it. Everything goes to `guests.csv` in the event's photos folder, ready for a spreadsheet. |
+
+#### The booth
+
+**Camera**, **Printing**, **This computer** and **About**: the hardware, the lock and the app itself.
+
+| Setting | What it does |
+|---|---|
+| **Camera** | Which camera to use. A camera the booth controls is marked *controlled over USB*; the line below says what the camera in use delivers, and **Test shot** takes one photo with it |
+| **Microphone** | For video messages |
+| **Mirror camera** | Flips the preview and photos like a mirror (what most guests expect) |
 | **Printer** | *Ask each time* shows the print dialog; choosing a printer prints silently |
 | **Copies** | Copies per print. When a print is a sheet of strips, that many sheets |
 | **Print automatically** | Prints every session without anyone pressing Print |
 | **Fill a 4×6 sheet with strips** | Prints a 2×6 strip twice, side by side, or a 2×4 strip three times on 4×6 paper, ready to cut apart. Off: one strip a print |
+| **Settings PIN** | If set, the PIN is required to open settings; leave empty to disable |
 | **Fullscreen kiosk** | Locks the booth fullscreen. Use **Quit** in settings to close the app |
+| **Save photos to** | The main photos folder; each event gets a subfolder |
+| **App language** | The operator's screens (settings, setup guide and layout editor) in English or Español, for this booth. It doesn't change the event's **Guests' language**. |
 | **New versions** | Every few hours the app asks this project's GitHub releases whether there is a new version. When there is, the settings say so (and the ⚙️ on the start screen gets a dot), and **Update to …** downloads it, installs it and restarts the app: about a minute, at a time you choose. Nothing changes on the booth until you press it |
 | **Install new versions automatically** | Off by default. On: a new version is also downloaded by itself and installed once the start screen has been untouched for 15 minutes (or when you quit). Never during a session |
-| **Settings PIN** | If set, the PIN is required to open settings; leave empty to disable |
 
 The camera, microphone, printer, photos folder, kiosk mode and PIN belong to the computer; everything else is kept per event.
 
-The settings window also has **Open photos** (opens the current event folder) and **Quit**.
+The settings window also has **Open photos** (opens the current event folder) and **Quit**. Leaving it with changes that aren't saved asks first.
 
 ### Cameras
 
@@ -261,7 +281,7 @@ A **layout** defines the final picture: its size, where each photo goes, and any
 
 #### Using the layout editor
 
-Open **Settings → Edit layouts…**.
+Open **Settings → Photos → Edit layouts…**.
 
 <p align="center"><img src="docs/editor.jpg" width="900" alt="Layout editor"></p>
 
@@ -301,7 +321,7 @@ Open **Settings → Edit layouts…**.
 
 #### Importing templates and the file format
 
-**Settings → Layout → Import…** accepts a folder containing a `template.xml` and the images it references. (Got a `.zip`? Unzip it first.) This is the format used by dslrBooth/LumaBooth-style templates, so many existing layouts import directly. Unsupported elements, such as QR codes, are skipped.
+**Settings → Photos → Import…** accepts a folder containing a `template.xml` and the images it references. (Got a `.zip`? Unzip it first.) This is the format used by dslrBooth/LumaBooth-style templates, so many existing layouts import directly. Unsupported elements, such as QR codes, are skipped.
 
 Your layouts are stored as plain files, so you can back them up, share them, or edit them by hand:
 
@@ -339,7 +359,7 @@ Open Photo Booth prints through your operating system, so any installed printer 
 
 1. Install the printer's driver and print a test page from your OS first.
 2. In the printer's **default settings** in Windows or macOS, set the paper size (for example 4×6 / 6×4 in), borderless printing and, for strips, the driver's 2-inch cut option if your printer has one. Silent printing uses these defaults.
-3. In **Settings → Printer**, choose the printer (silent printing) or leave *Ask each time* to see the print dialog for every print.
+3. In **Settings → Printing**, choose the printer (silent printing) or leave *Ask each time* to see the print dialog for every print.
 4. With **Fill a 4×6 sheet with strips** on, one sheet gives two 2×6 strips, or three of the 2×4 **Two-photo strip**. The 2-inch cut of a 6-inch-wide printer (DNP DS40, DS620) suits 2×6 strips; the one of a 4-inch-wide printer (DNP QW410) suits 2×4 strips. The app sends a QW410 its paper portrait, and every other printer landscape; it knows a QW410 by the printer's name, so keep "QW410" in it.
 5. Turn on **Print automatically** if every guest should get a print.
 

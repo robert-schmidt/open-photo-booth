@@ -5,6 +5,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- **Leaving the settings with changes that aren't saved asks first**, on Esc and on the way to the layout editor. Until now they were dropped without a word.
+- **"What would you like to make?" on the start screen**, above the buttons, when an event offers more than one thing to make. Each button has its own colour.
+
+### Changed
+
+- **The settings are easier to find your way in.** The menu has three parts: *Your event*, *Guests* and *The booth*. Each page is made of separate boxes, and a box's colour says what is in it: blue is what your guests see and use, amber uses the internet, the rest is how the booth works. Every setting has its explanation next to it, and what is on or off is a switch. Nothing you set has changed, but some settings moved:
+  - **Start screen** is a page of its own: what guests can make, the start button's text and the pictures.
+  - **Sharing** is a page of its own. **Your backgrounds** is now under **Photos**.
+  - **App language**, the PIN, the kiosk mode and **Save photos to** are under **This computer** (it was *Admin*).
+- **The guests' editing screen has three parts**: which photo, what to do with it, and how to finish. Behind the QR code, the rest of the screen steps back.
+- **The layout editor's panels are grouped**: what an element holds, where it is, its border and shadow. The mouse and keyboard shortcuts are in a list that opens when you want it.
+- **Questions say what they do**: "Remove event" and "Delete layout" in place of OK, in the app's own window.
+- **The settings, the setup guide and the layout editor keep their own colour**: an event's colour is for the guests' screens.
+
+### Fixed
+
+- **The setup guide's "What can guests do?" step** had its boxes to tick under their names, far apart. They are next to them again, and the step fits the screen.
+- **The list of cameras the booth controls** has its title back. It said only "Details".
+- **Texts on a light event colour can be read**: they turn dark, on yellow for example, on the booth and on the page a QR code opens.
+
 ## [0.6.0] - 2026-12-25
 
 ### Added

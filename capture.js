@@ -22,6 +22,7 @@ const Capture = (() => {
     $('#modes').hidden = modes.length < 2
     $('#modes').replaceChildren(...modes.map(([mode, icon, label]) => {
       const b = document.createElement('button')
+      b.dataset.mode = mode
       b.append(Object.assign(document.createElement('i'), { textContent: icon }), tr(label))
       b.onclick = e => { e.stopPropagation(); start(mode) }
       return b

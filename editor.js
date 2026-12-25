@@ -1,10 +1,11 @@
-/* global booth, Layout, $, fill, templates, assets, settings, compose, placeholderShots, loadTemplates, loadImage, toast, show, screen, trUI */
+/* global booth, Layout, $, fill, templates, assets, settings, compose, placeholderShots, loadTemplates, loadImage, toast, show, screen, ask, trUI */
 // Layout editor: create, move, resize and style elements, then save as template.xml in the user's templates folder.
 const Editor = (() => {
   const SIZES = [['2×6 strip', 600, 1800], ['4×6 landscape', 1800, 1200], ['4×6 portrait', 1200, 1800], ['5×7 landscape', 2100, 1500],
     ['5×7 portrait', 1500, 2100], ['Square 4×4', 1200, 1200], ['6×8 portrait', 1800, 2400]]
-  const COMMON = [['name', 'Name', 'text'], ['x', 'X'], ['y', 'Y'], ['w', 'Width'], ['h', 'Height'], ['rotation', 'Rotation °'],
-    ['opacity', 'Opacity %'], ['strokeWidth', 'Border width'], ['strokeColor', 'Border color', 'color'], ['shadow', 'Shadow', 'checkbox']]
+  const NAME = ['name', 'Name', 'text']
+  const PLACE = [['x', 'X'], ['y', 'Y'], ['w', 'Width'], ['h', 'Height'], ['rotation', 'Rotation °'], ['opacity', 'Opacity %']]
+  const EDGE = [['strokeWidth', 'Border width'], ['strokeColor', 'Border color', 'color'], ['shadow', 'Shadow', 'checkbox']]
   const SHADOW = [['shadowColor', 'Shadow color', 'color'], ['shadowDepth', 'Shadow distance'], ['shadowBlur', 'Shadow blur'], ['shadowAngle', 'Shadow angle °']]
   const FIELDS = {
     Photo: [['photo', 'Photo number']],
@@ -27,7 +28,7 @@ const Editor = (() => {
 
   const snapshot = () => JSON.stringify(t)
   const dirty = () => snapshot() !== savedJson
-  const discardOk = async () => !dirty() || booth.confirm(trUI('Discard unsaved changes to this layout?'))
+  const discardOk = async () => !dirty() || ask(trUI('Discard unsaved changes to this layout?'), trUI('Discard changes'), true)
   const selected = () => t.elements[sel]
 
   function reset(model, id) {
@@ -151,9 +152,15 @@ const Editor = (() => {
   // Properties panel
   function renderProps() {
     const e = selected()
-    const fields = e ? [...FIELDS[e.type], ...COMMON, ...(e.shadow ? SHADOW : [])] : LAYOUT_FIELDS
-    $('#edTitle').textContent = e ? `${trUI(e.type)} · ${e.name}` : trUI('Layout')
-    props.replaceChildren(...fields.map(([key, label, kind = 'number']) => field(e || t, key, label, kind)))
+    // [heading, fields, class]: what the element holds (blue, like all that guests get to see), where it is, and its edge
+    const boxes = e ? [['', [...FIELDS[e.type], NAME], 'guests'], ['Position and size', PLACE, 'pairs'], ['Border and shadow', [...EDGE, ...(e.shadow ? SHADOW : [])]]] : [['', LAYOUT_FIELDS]]
+    $('#edTitle').textContent = e ? `${trUI(e.type)}: ${e.name}` : trUI('Layout')
+    props.replaceChildren(...boxes.map(([title, fields, look = '']) => {
+      const box = Object.assign(document.createElement('div'), { className: `card ${look}` })
+      if (title) box.append(Object.assign(document.createElement('h4'), { textContent: trUI(title) }))
+      box.append(...fields.map(([key, label, kind = 'number']) => field(e || t, key, label, kind)))
+      return box
+    }))
     $('#edElementActions').hidden = !e
   }
 
@@ -206,7 +213,7 @@ const Editor = (() => {
       else input.type = kind
       input.value = obj[key]
       input.oninput = () => set(kind === 'number' ? Number(input.value) || 0 : input.value)
-      input.onchange = () => { commit(); if (key === 'name' && obj !== t) $('#edTitle').textContent = `${trUI(obj.type)} · ${obj.name}` }
+      input.onchange = () => { commit(); if (key === 'name' && obj !== t) $('#edTitle').textContent = `${trUI(obj.type)}: ${obj.name}` }
     }
     input.dataset.key = key
     wrap.append(Object.assign(document.createElement('span'), { textContent: trUI(label) }), input)
@@ -287,7 +294,7 @@ const Editor = (() => {
   async function remove() {
     const src = templates.find(x => x.id === sourceId)
     if (!src || src.builtin) return toast(trUI('Built-in layouts cannot be deleted.'))
-    if (!(await booth.confirm(trUI('Delete the layout "{name}"? This cannot be undone.', { name: src.name })))) return
+    if (!(await ask(trUI('Delete the layout "{name}"? This cannot be undone.', { name: src.name }), trUI('Delete layout'), true))) return
     await booth.deleteTemplate(src.id)
     await loadTemplates()
     sourceId = templates[0]?.id

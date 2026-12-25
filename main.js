@@ -240,11 +240,6 @@ ipcMain.handle('image:pick', async () => {
   picked.add(file)
   return { name: path.basename(file), path: file, dataUrl: await dataUrl(file) }
 })
-ipcMain.handle('confirm', async (_e, message) => {
-  const uiLang = (await readSettings()).uiLang
-  const r = await dialog.showMessageBox(win, { type: 'question', message, buttons: [uiSay(uiLang, 'OK'), uiSay(uiLang, 'Cancel')], defaultId: 0, cancelId: 1 })
-  return r.response === 0
-})
 ipcMain.handle('photo:save', async (_e, name, data) => {
   // Filed by type inside the event's folder: the finished layouts on top, the rest in folders of their own.
   name = path.basename(name)

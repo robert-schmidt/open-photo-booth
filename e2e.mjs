@@ -158,7 +158,7 @@ try {
   await until(`document.querySelector('#settings').open`, 3000)
   assert.equal(await evaluate('screen()'), 'attract', 'the settings button starts no session')
   await until(`[...form.cameraId.options].some(o => o.value === 'tether:sim' && o.text.includes('controlled over USB'))`)
-  assert.ok(await evaluate(`['Sony: ', 'α7 IV', 'Nikon: ', 'Z6III', 'Canon EOS, Nikon DSLRs, older Sony: ', 'libgphoto2'].every(s => document.querySelector('#supportedCameras').textContent.includes(s))`), 'the supported cameras are listed')
+  assert.ok(await evaluate(`['Sony: ', 'α7 IV', 'Nikon: ', 'Z6III', 'Canon EOS, Nikon DSLRs, older Sony: ', 'libgphoto2'].every(s => document.querySelector('#supportedCameras').textContent.includes(s)) && !!document.querySelector('#supportedCameras summary')`), 'the supported cameras are listed, under a line that says what they are')
   await evaluate('document.querySelector("#settings").close()')
   await evaluate(`booth.saveSettings({ ...settings, cameraId: 'tether:sim' }).then(s => { settings = s; return applySettings() })`)
   await until('Camera.controlled() && video.videoWidth === 1024')
@@ -279,7 +279,7 @@ try {
   await evaluate(`(p => { p.value = ${JSON.stringify(first)}; p.dispatchEvent(new Event('change')) })(document.querySelector('#eventId'))`)
   await until(`settings.eventId === ${JSON.stringify(first)} && document.querySelector('#eventId').value === ${JSON.stringify(first)} && form.eventName.value !== 'Gala'`) // the settings refilled
   assert.equal(await evaluate('form.eventName.value + "|" + form.countdown.value'), 'Anna & Ben|1')
-  assert.equal(await evaluate('document.querySelector("#eventStats").textContent'), '3 sessions · 0 prints') // the first session and the controlled camera's two
+  assert.equal(await evaluate('document.querySelector("#eventStats").textContent'), '3 sessions, 0 prints') // the first session and the controlled camera's two
   await evaluate('document.querySelector("#settings").close()')
   await evaluate(`booth.removeEvent(${JSON.stringify(gala)})`)
   assert.deepEqual((await evaluate('booth.listEvents()')).events.map(e => e.eventName), ['Anna & Ben'])
@@ -420,7 +420,13 @@ try {
   // The event's colour is the guests' buttons' colour.
   const accent = c => evaluate(`booth.saveSettings({ ...settings, brandColor: '${c}' }).then(s => { settings = s; return applySettings() }).then(() => getComputedStyle(document.querySelector('#done')).backgroundColor)`)
   assert.equal(await accent('#00aa88'), 'rgb(0, 170, 136)')
+  // Text on it is white, or dark on a light colour. The operator's own screens keep their colour.
+  const onAccent = () => evaluate(`Number(getComputedStyle(document.querySelector('#done')).color.match(/[\\d.]+/g)[0]) > .5`)
+  await accent('#ffe14d')
+  assert.equal(await onAccent(), false, 'dark text on yellow')
+  assert.ok(await evaluate(`!/255, 225, 77/.test(getComputedStyle(document.querySelector('#saveSettings')).backgroundColor)`))
   assert.equal(await accent('#ff4f6d'), 'rgb(255, 79, 109)')
+  assert.equal(await onAccent(), true, 'white text on pink')
   // Guests' details: the form comes before the photos, typed on the booth's own keyboard. An email address needs to
   // be one and needs the tick; what was sent is in the event's guests.csv, and the photos follow.
   await evaluate(`booth.saveSettings({ ...settings, guestForm: 'before', formQuestion: 'Whose side?', formChoices: 'Bride, Groom' }).then(s => { settings = s; return applySettings() })`)
@@ -680,19 +686,47 @@ try {
   await until('document.querySelector("#settings").open')
   await evaluate(`booth.saveSettings({ ...settings, pin: '' }).then(s => { settings = s })`)
   console.log('pin ok')
-  await clean(); await sleep(400)
+  await evaluate(`showSection('Start screen')`); await clean(); await sleep(400)
   await shot('settings.jpg')
   assert.ok(await evaluate(`document.querySelector('#settingsHint').hidden && localStorage.getItem('settingsFound') === '1'`), 'the hint goes once the settings are found')
   const { version } = JSON.parse(await fs.readFile(path.join(import.meta.dirname, 'package.json'), 'utf8'))
   assert.equal(await evaluate(`document.querySelector('#version').textContent`), `Open Photo Booth ${version}`)
-  assert.equal(await evaluate(`showSection('Printing'); [document.querySelector('#settingsNav [aria-current]').textContent, [...document.querySelectorAll('#settings .grid > h3')].filter(h => h.offsetParent).map(h => h.textContent).join(), document.querySelectorAll('#settingsNav button').length === document.querySelectorAll('#settings .grid > h3').length].join('|')`), 'Printing|Printing|true', 'the settings menu shows one section at a time')
-  const columns = `new Set([...document.querySelectorAll('#settings .grid > label')].filter(l => l.offsetParent).map(l => Math.round(l.getBoundingClientRect().left))).size`
+  assert.equal(await evaluate(`showSection('Printing'); [document.querySelector('#settingsNav [aria-current]').textContent, [...document.querySelectorAll('.pages > section > h3')].filter(h => h.offsetParent).map(h => h.textContent).join(), document.querySelectorAll('#settingsNav button').length === document.querySelectorAll('.pages > section').length].join('|')`), 'Printing|Printing|true', 'the settings menu shows one page at a time')
+  const columns = `new Set([...document.querySelectorAll('#settings .field > label')].filter(l => l.offsetParent).map(l => Math.round(l.getBoundingClientRect().left))).size`
   assert.equal(await evaluate(columns), 1, 'every setting lines up in its column')
+  // On every page: a setting's name is never under its control, and a button looks like one (it has an edge).
+  assert.deepEqual(await evaluate(`[...document.querySelectorAll('.pages > section')].flatMap(p => {
+    showSection(p.firstElementChild.dataset.ui)
+    const box = e => e.getBoundingClientRect(), over = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom - 1 && b.top < a.bottom - 1
+    return [...[...p.querySelectorAll('.field')].filter(f => f.offsetParent).filter(f => { const [label, ...rest] = f.children; return !box(label).width || rest.some(c => box(c).height && over(box(label), box(c))) }).map(f => f.textContent.trim().slice(0, 40)),
+      ...[...document.querySelectorAll('#settings button')].filter(b => b.offsetParent && !b.closest('#settingsNav') && !parseFloat(getComputedStyle(b).borderTopWidth)).map(b => b.id || b.textContent)]
+  })`), [], 'every setting and button on every page can be read')
+  await evaluate(`showSection('Printing')`)
   assert.ok(await evaluate(`saveSettings.hidden && cancelSettings.textContent === 'Close'`), 'clean settings show Close, not Save & close')
   await evaluate(`(() => { const i = $('#eventName'); i.value += '!'; i.dispatchEvent(new Event('input', { bubbles: true })) })()`)
   assert.ok(await evaluate(`!saveSettings.hidden && saveSettings.textContent === 'Save & close' && cancelSettings.textContent === 'Cancel'`), 'a change reveals Save & close')
   await evaluate(`(() => { const i = $('#eventName'); i.value = i.value.slice(0, -1); i.dispatchEvent(new Event('input', { bubbles: true })) })()`)
   assert.ok(await evaluate(`saveSettings.hidden && cancelSettings.textContent === 'Close'`), 'restoring the value hides Save & close again')
+  // Esc with changes that aren't saved asks first; the answer it takes for granted is to stay.
+  const esc = () => cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+  const wasName = await evaluate('settings.eventName')
+  await evaluate(`(() => { const i = $('#eventName'); i.value += '!'; i.dispatchEvent(new Event('input', { bubbles: true })) })()`)
+  await esc()
+  await until(`document.querySelector('#confirm').open`)
+  await clean(); await shot('settings-unsaved.jpg')
+  await evaluate(`document.querySelector('#confirm button').click()`)
+  assert.ok(await evaluate(`document.querySelector('#settings').open && !saveSettings.hidden`), 'Cancel goes back to the changes')
+  await evaluate(`document.querySelector('#openEditor').click()`)
+  await until(`document.querySelector('#confirm').open`)
+  await evaluate(`document.querySelector('#confirm button').click()`)
+  await esc()
+  await until(`document.querySelector('#confirm').open`)
+  await evaluate(`document.querySelector('#confirmYes').click()`)
+  await until(`!document.querySelector('#settings').open`)
+  assert.equal(await evaluate('settings.eventName'), wasName, 'left without saving')
+  await evaluate('openSettings()')
+  await until(`document.querySelector('#settings').open`)
+  assert.equal(await evaluate(`$('#eventName').value`), wasName)
   await evaluate('document.querySelector("#settings").close()')
 
   // 3. Editor: add text, drag it, undo, save as a user layout, use it in the booth.
@@ -743,6 +777,7 @@ try {
   await evaluate(`document.querySelector('[data-tab="looksTool"]').click(); document.querySelectorAll('.thumb .pick')[1].click()`)
   await clean(); await sleep(400)
   await shot('review.jpg')
+  assert.ok(await evaluate(`(t => t.scrollHeight <= t.clientHeight)(document.querySelector('#review .tools'))`), 'the tools of a selected photo fit the window: nothing to scroll')
   // The same screen in German, and back.
   const texts = async lang => {
     await evaluate(`translatePage('${lang}'); for (const t of ['stickersTool', 'looksTool']) document.querySelector(\`[data-tab="\${t}"]\`).click()`)

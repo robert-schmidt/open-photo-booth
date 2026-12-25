@@ -23,7 +23,7 @@ function address() {
 
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
 const page = (title, body, refresh) => `<!doctype html><html lang="${lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${refresh ? '<meta http-equiv="refresh" content="3">' : ''}<title>${esc(title)}</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:16px;padding:20px;box-sizing:border-box;background:#111;color:#fff;font:1.1rem system-ui,sans-serif;text-align:center}img,video{max-width:100%;max-height:72vh;border-radius:8px}a{padding:.8em 2em;border-radius:999px;background:${color};color:#fff;text-decoration:none;font-weight:600}p{margin:0;color:#bbb}</style>
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:16px;padding:20px;box-sizing:border-box;background:#111;color:#fff;font:1.1rem system-ui,sans-serif;text-align:center}img,video{max-width:100%;max-height:72vh;border-radius:8px}a{padding:.8em 2em;border-radius:999px;background:${color};color:#fff;color:oklch(from ${color} clamp(0,(.7 - l)*1000,1) 0 0);text-decoration:none;font-weight:600}p{margin:0;color:#bbb}</style>
 ${body}`
 
 // /p/<key> is the page a QR code opens; /f/<key> is the photo or clip itself. Before the guest has tapped Done the

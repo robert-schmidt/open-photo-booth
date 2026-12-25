@@ -10,16 +10,25 @@ const FILTERS = {
   fade: ['Faded', 'contrast(.85) brightness(1.1) saturate(.7)'],
 }
 const video = $('#video'), form = $('#settingsForm')
-const renderCameras = () => $('#supportedCameras').replaceChildren(...CAMERAS.map(c => Object.assign(document.createElement('p'), { textContent: `${c.maker}: ${[c.models.join(', '), trUI(c.note)].filter(Boolean).join('. ')}` })))
+const renderCameras = () => $('#supportedCameras div').replaceChildren(...CAMERAS.map(c => Object.assign(document.createElement('p'), { textContent: `${c.maker}: ${[c.models.join(', '), trUI(c.note)].filter(Boolean).join('. ')}` })))
 renderCameras()
 let settings, templates = [], template, assets = {}, stream, current, lutDir, slideTimer, slideRun = 0
 const CAMERA_TERMS = `Before the booth controls your camera:
 
 • A camera's maker may stop covering it under warranty once it has been controlled by software like this. Sony says so for its cameras.
 • The makers' terms forbid using the camera software for weapons or military purposes.
-• Open Photo Booth is not made, endorsed or supported by Sony, Nikon or any camera maker.
+• Open Photo Booth is not made, endorsed or supported by Sony, Nikon or any camera maker.`
 
-Control this camera?`
+// A question of the app's own: the button says what it does, never just OK. Resolves to whether it was picked.
+function ask(text, yes, danger) {
+  const d = $('#confirm')
+  $('#confirmText').textContent = text
+  $('#confirmYes').textContent = yes
+  $('#confirmYes').className = danger ? 'danger' : 'primary'
+  d.returnValue = '' // Esc leaves it as it is
+  d.showModal()
+  return new Promise(resolve => d.addEventListener('close', () => resolve(d.returnValue === 'yes'), { once: true }))
+}
 
 const show = screen => {
   document.body.dataset.screen = screen
@@ -351,52 +360,51 @@ function requestSettings() {
   $('#pinDialog').showModal()
 }
 
-// The settings' menu. The form is one grid of rows under h3 headings: the menu lists the headings, each with its icon
-// (a colour and a 24-unit outline, drawn here), and one section's rows show at a time. A heading without an icon gets the cog.
+// The settings' menu. Each <section> of the form is a page: the menu lists their headings, each with its icon (a colour
+// and a 24-unit outline, drawn here), and one page shows at a time. A heading without an icon gets the cog.
+// GROUPS: the page a part of the menu starts with, and what that part is called.
+const GROUPS = { Event: 'Your event', 'Guest tools': 'Guests', Camera: 'The booth' }
 const SECTION_ICONS = {
   Account: ['#3d8bfd', '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'],
   Event: ['#ff4f6d', '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
   Camera: ['#6e7480', '<path d="M3 9a2 2 0 0 1 2-2h2.5L9 4.5h6L16.5 7H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13.5" r="3.5"/>'],
+  'Start screen': ['#f08a17', '<rect x="3" y="4" width="18" height="13" rx="3"/><path d="M8 21h8M10.5 8v5l4-2.5z"/>'],
   Photos: ['#2fb457', '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 18 5-5 4 4 3-3 4 4"/>'],
-  'Guests can make': ['#f08a17', '<rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-3v9l-5-3"/>'],
   'Guest tools': ['#a15cf0', '<path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="M18.5 15v5M16 17.5h5"/>'],
   'Guest details': ['#3d8bfd', '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'],
   'Face swap': ['#e7559a', '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>'],
+  Sharing: ['#2fa36b', '<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 14V7M9 9.5 12 6.5l3 3M10.5 18h3"/>'],
   Printing: ['#1ea7c5', '<path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/>'],
-  Admin: ['#8a8a93', '<rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>'],
+  'This computer': ['#8a8a93', '<rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>'],
   Updates: ['#5e6ad2', '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>'],
   About: ['#5e6ad2', '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'],
 }
 const COG = ['#6e7480', '<circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>']
-let section // the heading of the section on show
+let section // the heading of the page on show
+const pageKey = page => page.firstElementChild.dataset.ui
 function showSection(name = section) {
-  const grid = $('#settingsForm .grid'), nav = $('#settingsNav'), headings = [...grid.querySelectorAll(':scope > h3')]
-  const key = h => h.dataset.ui || h.textContent, heads = headings.map(key)
-  const was = section, focused = nav.contains(document.activeElement)
-  section = heads.includes(name) ? name : headings.find(h => h.textContent === name) ? headings.find(h => h.textContent === name).dataset.ui : heads[0]
-  let under
-  for (const el of grid.children) {
-    if (el.tagName === 'H3') under = key(el)
-    el.classList.toggle('sec-off', under !== section)
-  }
-  nav.replaceChildren(...headings.map(h => {
-    const label = h.textContent, [color, outline] = SECTION_ICONS[key(h)] || COG, b = document.createElement('button')
+  const box = $('#settingsForm .pages'), nav = $('#settingsNav'), pages = [...box.children], was = section, focused = nav.contains(document.activeElement)
+  section = pageKey(pages.find(p => [pageKey(p), p.firstElementChild.textContent].includes(name)) || pages[0])
+  for (const p of pages) p.hidden = pageKey(p) !== section
+  nav.replaceChildren(...pages.flatMap(p => {
+    const key = pageKey(p), [color, outline] = SECTION_ICONS[key] || COG, b = document.createElement('button')
     b.type = 'button'
     b.innerHTML = `<i><svg viewBox="0 0 24 24" aria-hidden="true">${outline}</svg></i>`
     b.firstChild.style.background = `linear-gradient(${color}, color-mix(in srgb, ${color} 78%, #000))`
-    b.append(label)
-    if (key(h) === section) b.setAttribute('aria-current', 'true')
-    b.onclick = () => showSection(key(h))
-    return b
+    b.append(p.firstElementChild.textContent)
+    if (key === section) b.setAttribute('aria-current', 'true')
+    b.onclick = () => showSection(key)
+    return GROUPS[key] ? [Object.assign(document.createElement('p'), { textContent: trUI(GROUPS[key]) }), b] : [b]
   }))
-  if (focused) nav.querySelector('[aria-current]').focus()
-  if (was !== section) grid.scrollTop = 0
+  const now = nav.querySelector('[aria-current]')
+  if (focused) now.focus()
+  now.scrollIntoView({ block: 'nearest', inline: 'nearest' }) // in a narrow window the menu is a strip that scrolls
+  if (was !== section) box.scrollTop = 0
 }
-// Shows the section a setting is in. Also for a value the form refuses on Save: the browser can't point at a field that isn't on show.
+// Shows the page a setting is on. Also for a value the form refuses on Save: the browser can't point at a field that isn't on show.
 function showSetting(el) {
-  let h = el.closest('#settingsForm .grid > *')
-  while (h && h.tagName !== 'H3') h = h.previousElementSibling
-  if (h) showSection(h.dataset.ui || h.textContent)
+  const page = el.closest('.pages > section')
+  if (page) showSection(pageKey(page))
 }
 $('#settingsForm').addEventListener('invalid', e => showSetting(e.target), true)
 
@@ -440,7 +448,9 @@ async function openSettings() {
   shareStatus()
   Swap.status()
   showSection()
-  if (!$('#settings').open) $('#settings').showModal() // also called to refill the open dialog after switching events
+  if ($('#settings').open) return // also called to refill the open dialog after switching events
+  $('#settings').showModal()
+  $('#settingsNav [aria-current]').focus()
 }
 
 // Sharing over the local network: what guests' phones need, and whether this computer is reachable right now.
@@ -461,7 +471,7 @@ async function saveForm() {
   let agreed = true
   try { agreed = !!localStorage.getItem('cameraTerms') } catch {}
   if (next.cameraId.startsWith('tether:') && !agreed) {
-    if (await booth.confirm(trUI(CAMERA_TERMS))) { try { localStorage.setItem('cameraTerms', '1') } catch {} } else next.cameraId = settings.cameraId
+    if (await ask(trUI(CAMERA_TERMS), trUI('Control this camera'))) { try { localStorage.setItem('cameraTerms', '1') } catch {} } else next.cameraId = settings.cameraId
   }
   settings = await booth.saveSettings(next)
   await applySettings()
@@ -491,6 +501,13 @@ $('#pinForm').addEventListener('submit', () => {
 })
 $('#pinCancel').onclick = () => $('#pinDialog').close()
 $('#cancelSettings').onclick = () => $('#settings').close()
+// Esc and the way to the layout editor leave the settings too, but don't say that changes are dropped: they ask.
+const leaveOk = async () => saveSettingsBtn.hidden || ask(trUI("Your changes to the settings aren't saved."), trUI('Leave without saving'), true)
+$('#settings').addEventListener('cancel', async e => {
+  if (e.target !== e.currentTarget || saveSettingsBtn.hidden) return
+  e.preventDefault()
+  if (await leaveOk()) $('#settings').close()
+})
 $('#choose').onclick = async () => { form.outputDir.value = (await booth.chooseFolder()) || form.outputDir.value; syncDirty() }
 $('#import').onclick = async () => {
   try {
@@ -504,7 +521,7 @@ $('#import').onclick = async () => {
     toast(trUI('Import failed: {error}', { error: e.message }))
   }
 }
-$('#openEditor').onclick = () => { $('#settings').close(); Editor.open(form.templateId.value) }
+$('#openEditor').onclick = async () => { if (await leaveOk()) { $('#settings').close(); Editor.open(form.templateId.value) } }
 $('#openFolder').onclick = () => booth.openFolder()
 // A photo with the camera, to check focus, exposure and the flash before guests arrive. Not saved.
 // The controlled camera's own settings. They live in the camera, not in the event: a change goes to the camera at
@@ -518,7 +535,7 @@ let camProps = null
 async function fillCamProps(note) {
   camProps = await Camera.props()
   const has = !!camProps?.props.length
-  $('#camPropsLabel').hidden = $('#camProps').hidden = !has
+  $('#camProps').hidden = !has
   if (!has) return
   $('#camPropList').replaceChildren(...camProps.props.flatMap(p => {
     const select = document.createElement('select')

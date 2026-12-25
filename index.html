@@ -5,10 +5,19 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'">
 <title>Open Photo Booth</title>
 <style>
-  :root { color-scheme: dark; --accent: #ff4f6d; --panel: #1b1b1f; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  /* A box's ground says what is in it, in the operator's screens: plain = how the booth works, blue = what guests see
+     and use, amber = it uses the internet, red = it deletes something. Fields are darker than their ground, buttons
+     lighter, and every button has an edge. --accent is the event's own colour on the guests' screens and a fixed one in
+     the operator's; --on-accent is the text on it, dark on a light colour. */
+  :root { color-scheme: dark; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+          --accent: #ff4f6d; --side: #111114; --panel: #18181c; --card: #212127; --well: #131316; --raise: #34343d; --lift: #41414c; --line: #303038; --edge: #50505d;
+          --guests: #1b2643; --guests-line: #32446f; --online: #2b2415; --online-line: #574720; --stop: #2d191d; --stop-line: #67343d;
+          --text: #f4f4f6; --soft: #c9c9d2; --mute: #a2a2ae; --bad: #ff8a94; --yes: #2fb35a; }
+  dialog, #editor, #welcome { --accent: #d93256; }
+  :root, dialog, #editor, #welcome { --on-accent: oklch(from var(--accent) clamp(0, (.7 - l) * 1000, 1) 0 0); }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html, body { margin: 0; height: 100%; background: #000; color: #fff; overflow: hidden; user-select: none; }
+  html, body { margin: 0; height: 100%; background: #000; color: var(--text); overflow: hidden; user-select: none; }
   #video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   #video.mirror { transform: scaleX(-1); }
   /* Start screen pictures, over the camera view (startSlides in app.js): two layers that fade into each other. */
@@ -23,7 +32,7 @@
   body[data-screen="welcome"] #welcome, body[data-screen="guest"] #guest { display: grid; }
   /* Guests' details (guests.js) */
   #guest { place-items: center; background: rgba(0,0,0,.72); }
-  .guest { display: grid; gap: min(12px, 1.4vh); width: min(820px, 94vw); max-height: 100vh; overflow-y: auto; padding: min(22px, 2.4vh) 22px; border-radius: 24px; background: #1c1c20; }
+  .guest { display: grid; gap: min(12px, 1.4vh); width: min(820px, 94vw); max-height: 100vh; overflow-y: auto; padding: min(22px, 2.4vh) 22px; border: 1px solid var(--line); border-radius: 24px; background: var(--card); }
   .guest h2 { margin: 0; font-size: 1.5rem; text-align: center; }
   .guest .who { display: flex; gap: 14px; }
   .guest label { display: grid; gap: 4px; flex: 1; font-size: 1rem; }
@@ -36,10 +45,10 @@
   #askQuestion { margin: 0; font-size: 1.2rem; font-weight: 600; }
   #askChoices { display: flex; flex-wrap: wrap; gap: 10px; }
   #askChoices button { font-size: 1.1rem; padding: .5em 1.2em; }
-  #askChoices button[aria-pressed="true"] { background: var(--accent); }
+  #askChoices button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
   .keys { display: grid; gap: 6px; }
   .keys div { display: flex; gap: 6px; justify-content: center; }
-  .keys button { flex: 1; max-width: 72px; min-height: min(50px, 6.2vh); padding: 0; border-radius: 10px; font-size: 1.25rem; background: #2c2c33; }
+  .keys button { flex: 1; max-width: 72px; min-height: min(50px, 6.2vh); padding: 0; border-radius: 10px; font-size: 1.25rem; }
   .keys div:last-child button:last-child { max-width: 300px; flex: 4; }
   .keys.shift button { text-transform: uppercase; }
 
@@ -47,7 +56,7 @@
              background: linear-gradient(to top, rgba(0,0,0,.75), transparent 55%); }
   #attract h1 { margin: 0 0 .5em; font-size: clamp(2rem, 6vw, 5rem); text-shadow: 0 2px 20px rgba(0,0,0,.6); }
   .cta { display: inline-block; font-size: clamp(1.2rem, 3vw, 2.2rem); padding: .8em 2.2em; border-radius: 999px;
-         background: var(--accent); animation: pulse 1.6s ease-in-out infinite; }
+         background: var(--accent); color: var(--on-accent); animation: pulse 1.6s ease-in-out infinite; }
   @keyframes pulse { 50% { transform: scale(1.06); } }
 
   #capture { place-items: center; }
@@ -55,8 +64,8 @@
   #count { font-size: 40vh; font-weight: 800; text-shadow: 0 0 60px rgba(0,0,0,.6); }
   /* During a photo countdown, the preview is just the shape of the layout's photo (see frame() in app.js). */
   body.framed[data-screen="capture"] #video { margin: auto; width: min(100vw, calc(100vh * var(--a))); height: min(100vh, calc(100vw / var(--a))); transition: object-position .4s ease-out; }
-  .cam-props { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; align-items: center; margin-bottom: 8px; }
-  .cam-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+  .cam-props { display: grid; grid-template-columns: max-content 1fr max-content 1fr; gap: 8px 14px; align-items: center; margin: 10px 0 14px; }
+  .cam-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
   #testShotImg { display: block; max-width: 100%; max-height: 180px; margin-top: 8px; border-radius: 8px; }
   #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
   #flash.on { animation: flash .6s ease-out; }
@@ -68,8 +77,14 @@
      grow the stage past the screen, which then showed only its top-left corner. */
   .clip-stage > * { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 10px 30px rgba(0,0,0,.7)); }
   .clip-stage > [hidden] { display: none; }
+  .ask-mode { margin: 0 0 .7em; font-size: clamp(1.1rem, 2vw, 1.7rem); text-shadow: 0 2px 10px #000; }
+  .ask-mode:has(+ [hidden]) { display: none; }
   .modes { display: flex; gap: 2vw; justify-content: center; }
-  .modes button { display: grid; gap: 8px; place-items: center; min-width: 20vw; padding: 3vh 2vw; border-radius: 24px; font-size: clamp(1.2rem, 2.2vw, 2rem); background: rgba(20,20,24,.78); }
+  .modes button { display: grid; gap: 8px; place-items: center; min-width: 20vw; padding: 3vh 2vw; border-radius: 24px; font-size: clamp(1.2rem, 2.2vw, 2rem); font-weight: 600; border: 2px solid; }
+  .modes button[data-mode="photo"] { background: rgba(120,28,58,.88); border-color: #e26a8d; }
+  .modes button[data-mode="boomerang"] { background: rgba(74,40,132,.88); border-color: #a985ee; }
+  .modes button[data-mode="video"] { background: rgba(18,72,122,.88); border-color: #66aeea; }
+  .modes button:hover { filter: brightness(1.15); }
   .modes i { font-style: normal; font-size: 2.4em; line-height: 1; }
   .characters { display: flex; gap: 1.2vw; align-items: center; justify-content: center; margin-top: 3vh; }
   .characters p { margin: 0 .5em 0 0; font-size: clamp(1rem, 1.8vw, 1.6rem); text-shadow: 0 2px 10px #000; }
@@ -77,44 +92,47 @@
   .characters button.on { border-color: var(--accent); }
   .characters canvas { width: 100%; height: 100%; }
   .characters i { font-style: normal; font-size: 2em; line-height: 1; }
-  .stop-rec { position: absolute; bottom: 8vh; left: 50%; transform: translateX(-50%); min-height: 84px; padding: 0 2.4em; font-size: 1.6rem; background: #e5383b; }
+  .stop-rec { border-color: #ff9a9a; position: absolute; bottom: 8vh; left: 50%; transform: translateX(-50%); min-height: 84px; padding: 0 2.4em; font-size: 1.6rem; background: #e5383b; }
   .rec-dot { color: #ff3b3b; }
   #result { grid-column: 1; grid-row: 1; width: 100%; height: 100%; min-height: 0; object-fit: contain; filter: drop-shadow(0 10px 30px rgba(0,0,0,.7)); touch-action: none; }
-  .panel { grid-column: 2; grid-row: 1; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 2.5vh; min-height: 0; }
-  .tools { display: flex; flex-direction: column; gap: 2.5vh; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+  /* Three boxes, top to bottom: which photo, what to do with it, and how to finish. */
+  .panel { grid-column: 2; grid-row: 1; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 14px; min-height: 0; }
+  .tools { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+  #photosTool, #clipLooksTool { padding: 12px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); }
+  .tool-box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px; border: 1px solid var(--guests-line); border-radius: 20px; background: var(--guests); }
   .panel h2 { margin: 0; font-size: 1.2rem; font-weight: 600; }
-  .panel .sub { margin: 4px 0 12px; color: #aaa; font-size: 1rem; }
+  .panel .sub { margin: 4px 0 12px; color: var(--soft); font-size: 1rem; }
+  #photosTool .sub { margin: 8px 0 0; }
   .tool-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
   .thumbs { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 10px; }
   .thumb { position: relative; border-radius: 14px; overflow: hidden; outline: 4px solid transparent; outline-offset: -4px; }
   .thumb.on { outline-color: var(--accent); }
-  .thumb .pick { display: block; width: 100%; padding: 0; border-radius: 0; background: #222; }
+  .thumb .pick { display: block; width: 100%; padding: 0; border: 0; border-radius: 0; background: var(--well); }
   .thumb .pick:disabled { opacity: 1; cursor: default; }
   .thumb img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
   .photo-actions { display: flex; gap: 10px; margin-top: 10px; }
-  .photo-actions button { flex: 1; min-height: 64px; font-size: 1.1rem; padding: 0 1em; }
+  .photo-actions button { flex: 1; min-height: 56px; font-size: 1.1rem; padding: 0 1em; }
   .looks { display: grid; grid-auto-flow: column; grid-auto-columns: 108px; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; scrollbar-width: thin; }
-  .look { display: grid; gap: 6px; padding: 6px 6px 10px; border-radius: 14px; background: #1c1c20; font-size: 1rem; scroll-snap-align: start; }
+  .look { display: grid; gap: 6px; padding: 6px 6px 10px; border-radius: 14px; background: var(--raise); font-size: 1rem; scroll-snap-align: start; }
   .look img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
   .looks > .spinner { margin: 48px 31px; }
-  .look.on { background: var(--accent); }
-  .tabs { display: flex; gap: 6px; padding: 6px; border-radius: 22px; background: #1c1c20; }
-  .tabs button { flex: 1; display: grid; place-items: center; gap: 2px; min-height: 68px; padding: 6px 4px; border-radius: 16px; font-size: .95rem; background: none; }
+  .look.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .tabs { display: flex; gap: 4px; padding: 5px; border-radius: 16px; background: rgba(0,0,0,.35); }
+  .tabs button { flex: 1; display: grid; place-items: center; gap: 2px; min-height: 60px; padding: 5px 4px; border: 0; border-radius: 12px; font-size: .95rem; background: none; color: var(--soft); }
   .tabs i { font-style: normal; font-size: 1.4rem; line-height: 1; }
-  .tabs button[aria-selected="true"] { background: #3a3a40; }
+  .tabs button[aria-selected="true"] { background: var(--text); color: #16161a; font-weight: 600; }
   .stickers { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, 72px); grid-auto-columns: 72px; gap: 10px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; }
-  .sticker { padding: 0; border-radius: 14px; background: #1c1c20; font-size: 2.4rem; line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+  .sticker { padding: 0; border-radius: 14px; background: var(--raise); font-size: 2.4rem; line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
   .stickers.props { grid-template-rows: 72px; margin-bottom: 8px; }
   .sticker img { width: 80%; height: 80%; object-fit: contain; }
   .sticker.pen { border-radius: 50%; border: 2px solid #55555c; }
   .sticker.pen.on { outline: 3px solid #fff; outline-offset: 3px; }
   #penColors { display: flex; gap: 10px; padding: 6px; overflow: visible; }
   #penColors .pen { flex: 1; max-width: 64px; aspect-ratio: 1; }
-  .seg { display: flex; align-items: center; gap: 6px; margin-top: 12px; padding: 6px 6px 6px 18px; border-radius: 999px; background: #1c1c20; }
+  .seg { display: flex; align-items: center; gap: 6px; margin-top: 10px; padding: 5px 5px 5px 18px; border-radius: 999px; background: rgba(0,0,0,.35); }
   .seg span { flex: 1.2; font-size: 1.1rem; }
-  .seg button { flex: 1; min-height: 56px; padding: 0; font-size: 1.05rem; background: none; }
-  .seg button[aria-pressed="true"] { background: var(--accent); }
-  .grid .span { grid-column: 1 / -1; }
+  .seg button { flex: 1; min-height: 52px; padding: 0; border: 0; font-size: 1.05rem; background: none; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
   #welcome { z-index: 4; place-items: center; padding: 24px; text-align: center; overflow: auto;
              background: radial-gradient(circle at 50% 30%, #2a1720, #0b0b0d 65%); }
   .welcome-card { display: grid; justify-items: center; gap: 18px; width: min(560px, 100%); }
@@ -130,16 +148,16 @@
   .ai-bar i { display: block; height: 100%; width: 92%; background: var(--accent); transform-origin: left; animation: ai 18s cubic-bezier(.1,.6,.3,1) forwards; }
   @keyframes ai { from { transform: scaleX(0); } }
   #review.busy #result { opacity: .55; transition: opacity .25s .15s; }
-  .sheet { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 8; box-shadow: 0 20px 60px rgba(0,0,0,.6); display: grid; gap: 14px; justify-items: center; width: min(460px, 92%); padding: 26px; border-radius: 22px; background: rgba(15,15,18,.94); }
+  .sheet { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 8; border: 1px solid var(--edge); box-shadow: 0 0 0 200vmax rgba(0,0,0,.7); /* the rest of the screen steps back */ display: grid; gap: 14px; justify-items: center; width: min(460px, 92%); padding: 26px; border-radius: 22px; background: var(--card); }
   .sheet[hidden] { display: none; }
   .sheet h2 { margin: 0; font-size: 1.5rem; }
-  .sheet .sub { margin: 0; color: #aaa; text-align: center; }
+  .sheet .sub { margin: 0; color: var(--soft); text-align: center; }
   .qr { width: min(280px, 60vh); padding: 14px; border-radius: 14px; background: #fff; line-height: 0; }
   .qr svg { width: 100%; height: auto; }
-  .toggle { width: 100%; margin-top: 12px; min-height: 60px; font-size: 1.2rem; }
+  .toggle { width: 100%; margin-top: 10px; min-height: 54px; padding-block: 0; font-size: 1.15rem; }
   .toggle[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--accent); }
   .chip { font-size: 1rem; padding: 0 1.2em; min-height: 56px; }
-  .actions { display: flex; gap: 14px; }
+  .actions { display: flex; gap: 12px; }
   .actions button { flex: 1; min-height: 80px; padding: 0 .6em; white-space: nowrap; position: relative; overflow: hidden; }
   #idle, .idle { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(255,255,255,.6); transform-origin: left; }
   @keyframes idle { to { transform: scaleX(0); } }
@@ -147,37 +165,48 @@
     #review, #clip { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
     .panel { grid-column: 1; grid-row: 2; }
   }
-  button { font: inherit; font-size: 1.4rem; padding: .8em 1.8em; border: 0; border-radius: 999px; background: #333; color: #fff; cursor: pointer; }
-  button:hover { background: #3d3d42; }
-  button.primary { background: var(--accent); }
+  button { font: inherit; font-size: 1.4rem; padding: .8em 1.8em; border: 1px solid var(--edge); border-radius: 999px; background: var(--raise); color: var(--text); cursor: pointer; }
+  button:hover { background: var(--lift); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+  button.primary:hover { filter: brightness(1.1); }
+  button.quiet { background: none; color: var(--soft); }
+  button.danger { background: none; border-color: var(--stop-line); color: var(--bad); }
+  button.danger:hover { background: var(--stop); border-color: var(--bad); }
   button:disabled { opacity: .4; cursor: default; }
+  :focus-visible { outline: 3px solid #7db0ff; outline-offset: 2px; }
 
   /* Not a <button>: it must never hold the keyboard focus, or the booth's start button (Space/Enter) would open the settings. */
   #corner { position: fixed; top: 14px; right: 14px; width: 52px; height: 52px; z-index: 5; display: grid; place-items: center; border-radius: 50%;
             background: rgba(0,0,0,.5); font-size: 1.6rem; cursor: pointer; opacity: .75; }
   #corner:hover { opacity: 1; }
   body:not([data-screen="attract"]) #corner { display: none; }
-  .setup { width: min(860px, 94vw); padding: 30px 34px; }
-  .setup label { display: grid; gap: 6px; margin: 14px 0; color: #bbb; font-size: .95rem; }
+  .setup { width: min(900px, 94vw); padding: 30px 34px; }
+  .setup section > label { display: grid; gap: 6px; margin: 14px 0 6px; color: var(--soft); font-size: .95rem; }
   .setup select { font-size: 1.2rem; padding: .55em .7em; }
   .setup h2 { font-size: 1.9rem; }
-  .setup .sub { color: #aaa; margin: 0 0 20px; }
+  .setup .sub { color: var(--soft); margin: 0 0 20px; }
   .setup kbd { font: inherit; font-weight: 700; color: #fff; }
   .setup .footer { margin-top: 28px; }
   .setup .footer button { font-size: 1.15rem; }
   #setupName, #setupPin { width: 100%; font-size: 1.5rem; padding: .6em .8em; }
   .setup-dots { display: flex; gap: 6px; margin-bottom: 18px; }
-  .setup-dots i { width: 28px; height: 5px; border-radius: 3px; background: #3a3a40; }
+  .setup-dots i { width: 28px; height: 5px; border-radius: 3px; background: var(--raise); }
   .setup-dots i.on { background: var(--accent); }
   .setup-layouts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; max-height: 52vh; overflow: auto; }
-  .setup-layouts .look img { aspect-ratio: auto; height: 150px; object-fit: contain; background: #111; }
-  .setup-tools { display: grid; gap: 6px; max-height: 56vh; overflow: auto; }
-  .setup-tools h3 { margin: 12px 0 2px; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
-  .setup-tool { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; background: #1c1c20; font-size: 1.1rem; cursor: pointer; }
-  .setup-tool span { flex: 1; }
-  .setup-tool small { color: #999; }
-  .setup-tool.off { opacity: .55; cursor: default; }
-  .setup-tool input { width: 26px; height: 26px; }
+  .setup-layouts .look img { aspect-ratio: auto; height: 150px; object-fit: contain; background: var(--well); }
+  .setup-layouts .look { background: var(--card); }
+  .setup-layouts .look.on { background: var(--accent); }
+  .setup-tools { display: grid; grid-template: auto 1fr / 1fr 1fr; gap: 14px; align-items: start; max-height: 58vh; overflow: auto; }
+  .setup-tools > :nth-child(2) { grid-area: 1 / 2 / span 2; } /* what guests make, and how they get it, on the left */
+  .setup-tool { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 11px 0; font-size: 1.02rem; cursor: pointer; }
+  .setup-tool + .setup-tool, .hint + .setup-tool { border-top: 1px solid var(--guests-line); }
+  .setup-tool span { flex: 1; min-width: 180px; }
+  .setup-tool button { order: 1; margin-right: auto; }
+  .setup-tool small { order: 1; width: 100%; color: var(--mute); }
+  .setup-tool.off { cursor: default; }
+  .setup-tool.off span { opacity: .55; }
+  .setup-tools .hint { margin: 0 0 12px; }
+  @media (max-width: 700px) { .setup-tools { grid-template: none; } .setup-tools > :nth-child(2) { grid-area: auto; } }
   .settings-hint { position: fixed; top: 21px; right: 78px; z-index: 5; padding: 8px 14px; border-radius: 999px; background: rgba(0,0,0,.65); color: #fff; font-size: .95rem; pointer-events: none; }
   .settings-hint kbd { font: inherit; font-weight: 700; }
   #swapProgress { right: auto; left: 22px; }
@@ -186,69 +215,112 @@
            background: rgba(20,20,20,.94); font-size: 1.1rem; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 10; }
   #toast.on { opacity: 1; }
 
-  input, select, textarea { font: inherit; padding: 7px 10px; border-radius: 8px; border: 1px solid #444; background: #111; color: #fff; width: 100%; }
+  input, select, textarea { font: inherit; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--edge); background: var(--well); color: var(--text); width: 100%; }
   input[type="checkbox"] { width: 22px; height: 22px; justify-self: start; padding: 0; }
+  /* A choice that is on or off, in the settings and the setup guide */
+  :is(.field, .setup-tool) > input[type="checkbox"] { appearance: none; position: relative; flex: none; width: 44px; height: 26px; margin: 0; border-radius: 99px; background: var(--well); cursor: pointer; }
+  :is(.field, .setup-tool) > input[type="checkbox"]::before { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--mute); transition: translate .15s; }
+  :is(.field, .setup-tool) > input[type="checkbox"]:checked { background: var(--yes); border-color: var(--yes); }
+  :is(.field, .setup-tool) > input[type="checkbox"]:checked::before { translate: 18px 0; background: #fff; }
+  :is(.field, .setup-tool) > input[type="checkbox"]:disabled { opacity: .5; cursor: default; }
   textarea { resize: vertical; }
 
-  dialog { width: min(780px, 94vw); max-height: 92vh; border: 0; border-radius: 16px; padding: 0; background: var(--panel); color: #fff; }
+  dialog { width: min(780px, 94vw); max-height: 92vh; border: 1px solid var(--line); border-radius: 16px; padding: 0; background: var(--panel); color: var(--text); }
   dialog::backdrop { background: rgba(0,0,0,.7); }
   dialog form { padding: 24px 28px; }
   dialog h2 { margin: 0 0 8px; }
-  dialog button { font-size: 1rem; padding: .6em 1.2em; }
-  .grid { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 10px 16px; align-items: center; } /* long labels wrap */
-  .grid label { color: #bbb; }
-  .grid h3 { grid-column: 1 / -1; margin: 14px 0 0; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  dialog button { font-size: .95rem; padding: .5em 1.1em; }
   .row { display: flex; gap: 8px; }
-  .row > :first-child { flex: 1; min-width: 0; }
-  #preview { grid-column: 2; max-height: 220px; max-width: 100%; justify-self: start; border-radius: 6px; }
+  .row > :first-child:not(button) { flex: 1; min-width: 0; }
+  .card { padding: 4px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+  .card.guests { background: var(--guests); border-color: var(--guests-line); --line: var(--guests-line); --well: #111a30; --mute: #a9b3cc; --raise: #2c3a5e; --lift: #384872; --edge: #4d5f8e; }
+  .card.online { background: var(--online); border-color: var(--online-line); --line: var(--online-line); --well: #1a160c; --mute: #b8ad93; --raise: #43391f; --lift: #524728; --edge: #736233; }
+  .card.stop { background: var(--stop); border-color: var(--stop-line); --line: var(--stop-line); --mute: #c3a3a8; }
+  .card h4 { margin: 12px 0 2px; font-size: 1.05rem; }
+  .card > p:last-child { margin-bottom: 12px; }
+  /* A setting: what it is and what it does on the left, its control on the right. .wide has the control under them, and
+     .sub belongs to the setting above it (it fades while that one is off). */
+  .field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 290px); gap: 3px 28px; align-items: center; align-content: center; padding: 12px 0; }
+  .field:has(> input[type="checkbox"]), .field:has(> button) { grid-template-columns: minmax(0, 1fr) auto; }
+  .field > * { grid-column: 1; margin: 0; }
+  .field > :not(label, p, img) { grid-column: 2; grid-row: 1 / span 3; }
+  .field:not(.wide, :has(> p:not(:empty))) > * { grid-row: 1; }
+  .field:not(.wide) > .row { justify-content: flex-end; }
+  .field.wide { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+  .field.wide > * { grid-column: 1; grid-row: auto; }
+  .field + .field { border-top: 1px solid var(--line); }
+  .field.sub { margin: 0 0 14px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 10px; background: rgba(0,0,0,.2); --well: rgba(0,0,0,.35); }
+  .field:has(> input[type="checkbox"]:not(:checked)) + .field.sub { opacity: .5; }
+  .field.sub + .field { border-top: 0; padding-top: 0; }
+  .field > input[type="number"] { width: 92px; justify-self: end; }
+  #brandColor { width: 92px; height: 38px; padding: 3px; justify-self: end; }
+  .layout-pick { display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 1fr); gap: 20px; align-items: center; padding: 12px 0 16px; }
+  .layout-pick > div { display: grid; gap: 10px; }
+  #preview { max-width: 100%; max-height: 210px; justify-self: center; border-radius: 6px; box-shadow: 0 4px 18px rgba(0,0,0,.5); }
   .footer { display: flex; gap: 8px; margin-top: 24px; }
   .footer .spacer { flex: 1; }
-  /* Settings: a menu of the sections on the left, one section's rows on the right, Save always in reach. */
-  #settings { width: min(1000px, 96vw); height: min(780px, 92vh); overflow: hidden; }
+  #confirm { width: min(520px, 92vw); padding: 24px 28px; }
+  #confirm p { margin: 0; font-size: 1.05rem; line-height: 1.5; white-space: pre-line; }
+  #confirmYes.danger { background: var(--bad); border-color: var(--bad); color: #2a0b10; font-weight: 600; }
+  /* Settings: a menu of the pages on the left, one page's boxes on the right, Save always in reach. */
+  #settings { width: min(1040px, 96vw); height: min(820px, 94vh); overflow: hidden; }
   #settingsForm { display: grid; grid-template: "side main" minmax(0, 1fr) "side foot" auto / 232px minmax(0, 1fr); height: 100%; box-sizing: border-box; padding: 0; }
-  #settingsForm .side { grid-area: side; padding: 22px 12px; background: rgba(0,0,0,.28); overflow-y: auto; }
-  #settingsForm .side h2 { margin: 0 10px 14px; }
-  #settingsNav { display: grid; gap: 2px; }
-  #updateNews { margin-top: 14px; padding: 8px 12px; border-radius: 10px; font-size: .9rem; background: var(--accent); white-space: normal; text-align: left; }
+  #settingsForm .side { grid-area: side; display: flex; flex-direction: column; gap: 10px; padding: 20px 12px 14px; border-right: 1px solid var(--line); background: var(--side); overflow-y: auto; }
+  #settingsForm .side h2 { margin: 0 10px; }
+  #settingsNav { display: grid; gap: 1px; margin-bottom: auto; }
+  #settingsNav p { margin: 12px 10px 3px; color: var(--mute); font-size: .85rem; }
+  #updateNews { padding: 8px 12px; border-radius: 10px; font-size: .9rem; background: var(--accent); border-color: var(--accent); color: var(--on-accent); white-space: normal; text-align: left; }
   #corner.news::after { content: ""; position: absolute; top: 2px; right: 2px; width: 13px; height: 13px; border-radius: 50%; background: var(--accent); border: 2px solid #000; }
-  #settingsNav button { display: flex; align-items: center; gap: 11px; padding: 7px 10px; border-radius: 10px; background: none; color: #c9c9d1; font-size: .98rem; text-align: left; white-space: nowrap; }
+  #settingsNav button { display: flex; align-items: center; gap: 11px; padding: 5px 10px; border: 0; border-radius: 10px; background: none; color: var(--soft); font-size: .98rem; text-align: left; white-space: nowrap; }
+  #settingsNav button:focus-visible { outline-offset: -2px; }
   #settingsNav button:hover { background: rgba(255,255,255,.06); }
-  #settingsNav button[aria-current] { background: rgba(255,255,255,.12); color: #fff; font-weight: 600; }
-  #settingsNav i { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 1px 2px rgba(0,0,0,.4); }
-  #settingsNav svg { width: 17px; height: 17px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  #settingsForm > .grid { grid-area: main; align-content: start; overflow-y: auto; padding: 22px 28px; }
-  #settingsForm > .grid > .sec-off { display: none; }
-  #settingsForm > .grid > h3 { margin: 0 0 4px; font-size: 1.3rem; letter-spacing: 0; text-transform: none; color: #fff; } /* the section's title */
-  #settingsForm > .footer { grid-area: foot; margin: 0; padding: 14px 28px; border-top: 1px solid rgba(255,255,255,.08); }
+  #settingsNav button[aria-current] { background: var(--raise); color: #fff; font-weight: 600; }
+  #settingsNav i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 1px 2px rgba(0,0,0,.4); }
+  #settingsNav svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #settingsForm > .pages { grid-area: main; overflow-y: auto; padding: 20px 28px 28px; }
+  .pages:focus-visible { outline-offset: -3px; }
+  .pages > section { display: grid; gap: 14px; }
+  .pages > section > h3 { margin: 0; font-size: 1.4rem; }
+  .pages > section > h3 + .hint { margin-top: -8px; }
+  #settingsForm > .footer { grid-area: foot; margin: 0; padding: 12px 28px; border-top: 1px solid var(--line); background: var(--side); }
   @media (max-width: 760px) { /* a narrow window: the menu becomes a strip of icons along the top */
     #settingsForm { grid-template: "side" auto "main" minmax(0, 1fr) "foot" auto / minmax(0, 1fr); }
-    #settingsForm .side { padding: 10px 12px; overflow: auto hidden; }
-    #settingsForm .side h2 { display: none; }
+    #settingsForm .side { flex-direction: row; align-items: center; padding: 8px 12px; border: 0; overflow: auto hidden; }
+    #settingsForm .side :is(h2, p) { display: none; }
+    #settingsForm .side button { flex: none; }
     #settingsNav { display: flex; }
+    .cam-props { grid-template-columns: max-content 1fr; }
   }
   #pinDialog { width: min(360px, 90vw); text-align: center; }
 
-  #editor { grid-template-columns: 250px minmax(0, 1fr) 330px; background: #121214; z-index: 6; user-select: none; }
-  .ed-side { background: var(--panel); padding: 16px; overflow: auto; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-  .ed-side h3 { margin: 6px 0 0; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
-  #editor button { font-size: .9rem; padding: .5em .9em; }
+  #editor { grid-template-columns: 290px minmax(0, 1fr) 330px; background: #121214; z-index: 6; user-select: none; }
+  .ed-side { background: var(--panel); padding: 14px; overflow: auto; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .ed-side .card { flex: none; display: grid; gap: 9px; padding: 12px 14px 14px; }
+  .ed-side :is(h3, h4) { margin: 0; font-size: .98rem; }
+  .ed-side summary { cursor: pointer; font-size: .92rem; }
+  .ed-side details p { margin: 7px 0 0; }
+  #editor button { font-size: .9rem; padding: .45em .9em; }
   .ed-row, .ed-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
   .ed-row > select { flex: 1; min-width: 0; }
-  #edList { flex: 0 1 auto; min-height: 140px; font-size: .9rem; }
+  #edList { min-height: 140px; overflow: hidden auto; font-size: .9rem; }
   .ed-stage { display: grid; place-items: center; overflow: hidden; min-height: 0;
               background: repeating-conic-gradient(#1d1d21 0 25%, #18181b 0 50%) 0 0 / 24px 24px; }
   #edCanvas { box-shadow: 0 8px 30px rgba(0,0,0,.6); touch-action: none; }
-  #edTitle { margin: 0; font-size: 1.05rem; text-transform: none; letter-spacing: 0; color: #fff; }
-  #edProps { display: grid; gap: 8px; }
-  #edProps label { display: grid; grid-template-columns: 112px 1fr; gap: 8px; align-items: center; font-size: .88rem; color: #bbb; }
-  #edProps small { grid-column: 2; color: #777; }
+  .ed-side #edTitle { font-size: 1.15rem; }
+  #edProps { display: grid; gap: 12px; }
+  #edProps label { display: grid; grid-template-columns: 104px 1fr; gap: 8px; align-items: center; font-size: .88rem; color: var(--soft); }
+  #edProps .pairs { grid-template-columns: 1fr 1fr; }
+  #edProps .pairs h4 { grid-column: 1 / -1; }
+  #edProps .pairs label { grid-template-columns: 1fr; gap: 3px; }
+  #edProps small { grid-column: 2; color: var(--mute); }
   #edProps .color { display: grid; grid-template-columns: 46px 1fr; gap: 8px; align-items: center; }
   #edProps input[type="color"] { height: 32px; padding: 2px; }
-  #brandColor { width: 90px; height: 36px; padding: 2px; }
   #edProps input[type="range"] { padding: 0; }
-  .ed-footer { margin-top: auto; display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; padding-top: 12px; }
-  .grid > span:empty:has(+ [hidden]) { display: none; } /* a hidden row's spacer goes too, or the columns slip */
-  .hint { color: #888; font-size: .8rem; line-height: 1.5; margin: 0; }
+  .ed-footer { position: sticky; bottom: -14px; margin: auto -14px -14px; padding: 12px 14px; display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; border-top: 1px solid var(--line); background: var(--side); }
+  .hint { color: var(--mute); font-size: .86rem; line-height: 1.5; margin: 0; }
+  details.hint { padding: 0 0 12px; }
+  details.hint summary { cursor: pointer; }
+  details.hint p { margin: 6px 0 0; }
 </style>
 </head>
 <body data-screen="welcome">
@@ -263,7 +335,7 @@
   </section>
 
   <section id="attract" class="screen">
-    <div><h1 id="eventTitle"></h1><span id="startText" class="cta">Touch to start</span><div id="modes" class="modes" hidden></div><div id="characters" class="characters" hidden></div></div>
+    <div><h1 id="eventTitle"></h1><span id="startText" class="cta">Touch to start</span><p class="ask-mode" data-tr>What would you like to make?</p><div id="modes" class="modes" hidden></div><div id="characters" class="characters" hidden></div></div>
   </section>
   <section id="capture" class="screen"><div id="status"></div><div id="count"></div><button id="stopRec" class="stop-rec" data-tr hidden>■ Stop</button></section>
   <section id="review" class="screen">
@@ -276,6 +348,7 @@
         <p id="photosHint" class="sub"></p>
         <div class="photo-actions"><button id="retakeBtn">↻ Retake</button><button id="allPhotos" class="chip" data-tr>Edit all photos</button></div>
       </div>
+      <div class="tool-box">
       <div id="toolTabs" class="tabs" role="tablist">
         <button role="tab" data-tab="looksTool"><i>🎨</i><span data-tr>Look</span></button>
         <button role="tab" data-tab="swapTool"><i>🎭</i><span data-tr>Face swap</span></button>
@@ -311,6 +384,7 @@
         <div class="photo-actions"><button id="drawUndo" data-tr>↶ Undo</button><button id="drawClear" data-tr>Clear</button></div>
       </div>
       </div>
+      </div>
       <div class="actions">
         <button id="print" data-tr>Print</button>
         <button id="shareBtn" data-tr>📱 Share</button>
@@ -321,29 +395,46 @@
 
   <section id="editor" class="screen">
     <aside class="ed-side">
-      <h3 data-ui>Layouts</h3>
-      <select id="edList" size="10"></select>
-      <div class="ed-row"><button id="edUse" data-ui>Use in booth</button><button id="edDelete" data-ui>Delete</button></div>
-      <h3 data-ui>New layout</h3>
-      <div class="ed-row"><select id="edNewSize"></select><button id="edNew" data-ui>New</button></div>
-      <h3 data-ui>Add element</h3>
-      <div class="ed-buttons">
+      <div class="card">
+        <h3 data-ui>Layouts</h3>
+        <select id="edList" size="8" aria-label="Layouts" data-ui-label="Layouts"></select>
+        <div class="ed-row"><button id="edUse" data-ui>Use in booth</button><button id="edDelete" class="danger" data-ui>Delete</button></div>
+      </div>
+      <div class="card">
+        <h3 data-ui>New layout</h3>
+        <div class="ed-row"><select id="edNewSize" aria-label="Paper size" data-ui-label="Paper size"></select><button id="edNew" data-ui>New</button></div>
+      </div>
+      <div class="card guests">
+        <h3 data-ui>Add element</h3>
+        <div class="ed-buttons">
         <button data-add="Photo" data-ui>Photo slot</button><button data-add="Text" data-ui>Text</button><button data-add="Image" data-ui>Image</button>
         <button data-add="Rectangle" data-ui>Rectangle</button><button data-add="Ellipse" data-ui>Ellipse</button>
+        </div>
       </div>
-      <p class="hint" data-ui>Click to select · drag to move · drag the corner square to resize (Shift keeps proportions) · arrow keys nudge (Shift = 10px) · Delete removes · Ctrl/Cmd+D duplicates · Ctrl/Cmd+Z undo · Ctrl/Cmd+S save. Click empty space to edit the layout itself.</p>
+      <details class="hint">
+        <summary data-ui>Mouse and keys</summary>
+        <p data-ui>Click an element to select it, drag it to move it.</p>
+        <p data-ui>Drag its corner square to resize it. Shift keeps its proportions.</p>
+        <p data-ui>Click beside it to edit the layout itself.</p>
+        <p data-ui>Arrow keys move it by 1 pixel, with Shift by 10.</p>
+        <p data-ui>Delete removes it, Ctrl/Cmd+D duplicates it.</p>
+        <p data-ui>Ctrl/Cmd+Z undoes, Ctrl/Cmd+S saves.</p>
+      </details>
     </aside>
     <div class="ed-stage"><canvas id="edCanvas"></canvas></div>
     <aside class="ed-side">
       <h3 id="edTitle" data-ui>Layout</h3>
       <div id="edProps"></div>
-      <div id="edElementActions" class="ed-buttons" hidden>
-        <button data-act="duplicate" data-ui>Duplicate</button><button data-act="front" data-ui>To front</button><button data-act="forward" data-ui>Forward</button>
-        <button data-act="backward" data-ui>Backward</button><button data-act="back" data-ui>To back</button>
-        <button data-act="centerH" data-ui>Center ↔</button><button data-act="centerV" data-ui>Center ↕</button><button data-act="remove" data-ui>Delete</button>
+      <div id="edElementActions" class="card" hidden>
+        <h4 data-ui>Arrange</h4>
+        <div class="ed-buttons">
+          <button data-act="front" data-ui>To front</button><button data-act="forward" data-ui>Forward</button><button data-act="backward" data-ui>Backward</button><button data-act="back" data-ui>To back</button>
+          <button data-act="centerH" data-ui>Center ↔</button><button data-act="centerV" data-ui>Center ↕</button>
+          <button data-act="duplicate" data-ui>Duplicate</button><button data-act="remove" class="danger" data-ui>Delete</button>
+        </div>
       </div>
       <div class="ed-footer">
-        <button id="edClose" data-ui>Close</button><button id="edSaveCopy" data-ui>Save as copy</button><button id="edSave" class="primary" data-ui>Save</button>
+        <button id="edClose" class="quiet" data-ui>Close</button><button id="edSaveCopy" data-ui>Save as copy</button><button id="edSave" class="primary" data-ui>Save</button>
       </div>
     </aside>
   </section>
@@ -390,112 +481,204 @@
 
   <dialog id="settings">
     <form id="settingsForm" method="dialog">
-      <div class="side"><h2 data-ui>Settings</h2><nav id="settingsNav" aria-label="Settings sections" data-ui-label="Settings sections"></nav><button type="button" id="updateNews" hidden></button></div>
-      <div class="grid">
-        <h3 data-ui>Event</h3>
-        <label for="eventId" data-ui>Event</label>
-        <div class="row"><select id="eventId"></select><button type="button" id="newEvent" data-ui>New</button><button type="button" id="removeEvent" data-ui>Remove</button></div>
-        <span></span><p id="eventStats" class="hint"></p>
-        <label for="eventName" data-ui>Event name</label><input id="eventName" name="eventName">
-        <label for="startTextInput" data-ui>Start button text</label><input id="startTextInput" name="startText">
-        <label for="brandColor" data-ui>Your colour</label><input id="brandColor" name="brandColor" type="color">
-        <span></span><p class="hint" data-ui>The colour of the buttons on the guests' screens, and on the page a QR code opens on their phone.</p>
-        <label for="lang" data-ui>Guests' language</label><select id="lang" name="lang"></select>
-        <span></span><p class="hint" data-ui>What guests read on the booth's screens: the buttons, the hints and the countdown. Your own texts (the event's name, a start button text you typed) stay as you wrote them.</p>
-        <label for="uiLang" data-ui>App language</label><select id="uiLang" name="uiLang"></select>
-        <span></span><p class="hint" data-ui>The language of the settings, the setup guide and the layout editor.</p>
-        <label for="attractDir" data-ui>Start screen pictures (image folder)</label>
-        <div class="row"><input id="attractDir" name="attractDir" readonly placeholder="Optional: shown instead of the camera view" data-ui-placeholder="Optional: shown instead of the camera view"><button type="button" data-choose="attractDir" data-ui>Choose…</button><button type="button" data-clear="attractDir" data-ui>Clear</button></div>
-        <span></span><p class="hint" data-ui>One picture is a background; several play as a slideshow until a guest starts.</p>
-        <label for="attractOwn" data-ui>Show this event's photos on the start screen</label><input id="attractOwn" name="attractOwn" type="checkbox">
-        <span></span><p class="hint" data-ui>The newest twelve play as a slideshow, after your own pictures if there are any. Every guest then sees earlier guests' photos: leave it off where that isn't wanted.</p>
-        <h3 data-ui>Camera</h3>
-        <label for="cameraId" data-ui>Camera</label><select id="cameraId" name="cameraId"></select>
-        <span></span><div><p id="cameraInfo" class="hint"></p><button type="button" id="testShot" hidden data-ui>Test shot</button><img id="testShotImg" alt="Test shot" hidden></div>
-        <label id="camPropsLabel" hidden data-ui>Camera settings</label>
-        <div id="camProps" hidden>
-          <div id="camPropList" class="cam-props"></div>
-          <div class="cam-actions"><button type="button" id="camAuto" data-ui>Auto</button><button type="button" id="camMatch" data-ui>Set exposure from test shots</button></div>
-          <p id="camPropsNote" class="hint"></p>
-        </div>
-        <span></span><details id="supportedCameras" class="hint"><summary data-ui>Cameras the booth controls over USB (beta): shutter, flash, full-resolution photos. Any other works as a webcam.</summary></details>
-        <label for="micId" data-ui>Microphone (video messages)</label><select id="micId" name="micId"></select>
-        <label for="mirror" data-ui>Mirror camera</label><input id="mirror" name="mirror" type="checkbox">
-        <h3 data-ui>Photos</h3>
-        <label for="templateId" data-ui>Layout</label>
-        <div class="row"><select id="templateId" name="templateId"></select><button type="button" id="import" data-ui>Import…</button><button type="button" id="openEditor" data-ui>Edit layouts…</button></div>
-        <img id="preview" alt="Layout preview">
-        <label for="filter" data-ui>Default look</label><select id="filter" name="filter"></select>
-        <label for="lutDir" data-ui>Your looks (folder of .cube colour presets)</label>
-        <div class="row"><input id="lutDir" name="lutDir" readonly placeholder="Optional: film looks, brand colours" data-ui-placeholder="Optional: film looks, brand colours"><button type="button" data-choose="lutDir" data-ui>Choose…</button><button type="button" data-clear="lutDir" data-ui>Clear</button></div>
-        <span></span><p class="hint" data-ui>Each .cube file becomes a look for photos, named after the file. Save, and they join the list above.</p>
-        <label for="enhance" data-ui>Auto-enhance photos</label><input id="enhance" name="enhance" type="checkbox">
-        <label for="glam" data-ui>Glam (skin smoothing)</label><select id="glam" name="glam"><option value="off" data-ui>Off</option><option value="light" data-ui>Light</option><option value="strong" data-ui>Strong</option></select>
-        <label for="background" data-ui>Default background</label><select id="background" name="background"><option value="none" data-ui>Original</option><option value="blur" data-ui>Blur</option><option value="studio" data-ui>Studio gray</option><option value="white" data-ui>Studio white</option><option value="night" data-ui>Night</option><option value="sunset" data-ui>Sunset</option><option value="img:0" data-ui>First of your backgrounds</option></select>
-        <label for="greenScreen" data-ui>Green screen behind guests</label><input id="greenScreen" name="greenScreen" type="checkbox">
-        <label for="chromaTolerance" data-ui>Green screen tolerance</label><input id="chromaTolerance" name="chromaTolerance" type="range" min="1" max="100">
-        <label for="noBlink" data-ui>Pick the frame without blinks</label><input id="noBlink" name="noBlink" type="checkbox">
-        <label for="countdown" data-ui>Countdown (s)</label><input id="countdown" name="countdown" type="number" min="0" max="10">
-        <label for="betweenShots" data-ui>Pause between photos (s)</label><input id="betweenShots" name="betweenShots" type="number" min="0" max="10">
-        <label for="reviewSeconds" data-ui>Finish after no touch for (s)</label><input id="reviewSeconds" name="reviewSeconds" type="number" min="3" max="300">
-        <label for="outputDir" data-ui>Save photos to</label>
-        <div class="row"><input id="outputDir" name="outputDir" readonly><button type="button" id="choose" data-ui>Choose…</button></div>
-        <h3 data-ui>Guests can make</h3>
-        <label for="modePhoto" data-ui>📸 Photos</label><input id="modePhoto" name="modePhoto" type="checkbox">
-        <label for="modeBoomerang" data-ui>🔁 Boomerangs</label><input id="modeBoomerang" name="modeBoomerang" type="checkbox">
-        <label for="modeVideo" data-ui>🎬 Video messages, with sound</label><input id="modeVideo" name="modeVideo" type="checkbox">
-        <label for="videoSeconds" data-ui>Video length (s)</label><input id="videoSeconds" name="videoSeconds" type="number" min="3" max="60">
-        <h3 data-ui>Guest tools</h3>
-        <label for="guestLooks" data-ui>Guests pick a look</label><input id="guestLooks" name="guestLooks" type="checkbox">
-        <label for="guestRetake" data-ui>Guests retake a single photo</label><input id="guestRetake" name="guestRetake" type="checkbox">
-        <label for="guestBackgrounds" data-ui>Guests change the background</label><input id="guestBackgrounds" name="guestBackgrounds" type="checkbox">
-        <label for="backgroundDir" data-ui>Your backgrounds (image folder)</label>
-        <div class="row"><input id="backgroundDir" name="backgroundDir" readonly placeholder="Optional: venue, brand or theme images" data-ui-placeholder="Optional: venue, brand or theme images"><button type="button" data-choose="backgroundDir" data-ui>Choose…</button><button type="button" data-clear="backgroundDir" data-ui>Clear</button></div>
-        <label for="guestStickers" data-ui>Guests add stickers</label><input id="guestStickers" name="guestStickers" type="checkbox">
-        <label for="stickerDir" data-ui>Your stickers (PNG folder)</label>
-        <div class="row"><input id="stickerDir" name="stickerDir" readonly placeholder="Optional: logos, hashtags, props" data-ui-placeholder="Optional: logos, hashtags, props"><button type="button" data-choose="stickerDir" data-ui>Choose…</button><button type="button" data-clear="stickerDir" data-ui>Clear</button></div>
-        <label for="guestDraw" data-ui>Guests draw and sign on their photos</label><input id="guestDraw" name="guestDraw" type="checkbox">
-        <label for="localShare" data-ui>Guests get their photo on their phone (QR code, same Wi-Fi)</label><input id="localShare" name="localShare" type="checkbox">
-        <span></span><p id="shareStatus" class="hint"></p>
-        <h3 data-ui>Guest details</h3>
-        <p class="hint span"><span data-ui>A short form on the booth's screen: who your guests are, and one question of yours. Guests can always skip it. What they send is saved as</span> <code>guests.csv</code> <span data-ui>in the event's photos folder (</span><b data-ui>Open photos</b><span data-ui>), which opens in any spreadsheet.</span></p>
-        <label for="guestForm" data-ui>Ask guests</label><select id="guestForm" name="guestForm"><option value="off" data-ui>Not at all</option><option value="before" data-ui>Before their photos</option><option value="after" data-ui>After their photos, when they tap Done</option></select>
-        <label for="formName" data-ui>Their name</label><input id="formName" name="formName" type="checkbox">
-        <label for="formEmail" data-ui>Their email address</label><input id="formEmail" name="formEmail" type="checkbox">
-        <label for="formConsent" data-ui>What they agree to</label><input id="formConsent" name="formConsent" maxlength="200">
-        <span></span><p class="hint" data-ui>Shown with a box to tick under the email field: an address is only saved with the tick, together with this sentence. Say here what you will use it for; the law in most countries wants that.</p>
-        <label for="formQuestion" data-ui>Your question</label><input id="formQuestion" name="formQuestion" maxlength="120" placeholder="Optional: How do you know the couple?" data-ui-placeholder="Optional: How do you know the couple?">
-        <label for="formChoices" data-ui>Answers to pick from</label><input id="formChoices" name="formChoices" maxlength="300" placeholder="Optional, separated by commas: Bride, Groom, Work. Empty: guests type an answer" data-ui-placeholder="Optional, separated by commas: Bride, Groom, Work. Empty: guests type an answer">
-        <h3 data-ui>Face swap</h3>
-        <p class="hint span" data-ui>Guests put their faces into your scenes: film posters, characters, magazine covers, any picture with a face in it. After their photos, they pick a scene on the editing screen and their face replaces the one in it.</p>
-        <label for="guestSwap" data-ui>Offer face swap to guests</label><input id="guestSwap" name="guestSwap" type="checkbox">
-        <label for="swapDir" data-ui>1. Your scenes (a folder of pictures)</label>
-        <div class="row"><input id="swapDir" name="swapDir" readonly placeholder="Not chosen yet" data-ui-placeholder="Not chosen yet"><button type="button" data-choose="swapDir" data-ui>Choose…</button><button type="button" data-clear="swapDir" data-ui>Clear</button></div>
-        <label data-ui>2. Face swap models</label><div class="row"><p id="swapStatus" class="hint"></p><button type="button" id="swapGet" data-ui>Download now</button></div>
-        <label for="swapLive" data-ui>Also live: guests pick a character on the start screen and become it on camera</label><input id="swapLive" name="swapLive" type="checkbox">
-        <span></span><p id="swapState" class="hint"></p>
-        <h3 data-ui>Printing</h3>
-        <label for="printer" data-ui>Printer</label><select id="printer" name="printer"></select>
-        <label for="copies" data-ui>Copies</label><input id="copies" name="copies" type="number" min="1" max="10">
-        <label for="autoPrint" data-ui>Print automatically</label><input id="autoPrint" name="autoPrint" type="checkbox">
-        <label for="print2up" data-ui>Fill a 4×6 sheet with strips</label><input id="print2up" name="print2up" type="checkbox">
-        <span></span><p class="hint" data-ui>Two 2×6 strips side by side, or three 2×4 strips, to cut apart. Off: one strip a print, for a printer that takes strips as they are.</p>
-        <h3 data-ui>Admin</h3>
-        <p class="hint span" data-ui>Everything in this panel is for you, not your guests. At an event, lock it with a PIN and fill the screen.</p>
-        <label for="pin" data-ui>Settings PIN</label><input id="pin" name="pin" type="password" inputmode="numeric" placeholder="Leave empty for no PIN" data-ui-placeholder="Leave empty for no PIN" autocomplete="off">
-        <label for="kiosk" data-ui>Fullscreen kiosk</label><input id="kiosk" name="kiosk" type="checkbox">
-        <h3 data-ui>About</h3>
-        <label data-ui>Version</label><div class="row"><span id="version"></span><button type="button" id="updateNow" hidden data-ui>Restart and update</button><button type="button" id="updateCheck" hidden data-ui>Look now</button></div>
-        <span></span><p id="updateStatus" class="hint"></p>
-        <label for="autoInstall" data-ui>Install new versions automatically</label><input id="autoInstall" name="autoInstall" type="checkbox">
-        <span></span><p class="hint" data-ui>Off: the app asks every few hours whether there is a new version, tells you here, and you start the update when it suits you. On: it also downloads the new version by itself and installs it when nobody is using the booth.</p>
-        <label data-ui>Source and help</label><div><button type="button" id="repoLink">github.com/robert-schmidt/open-photo-booth ↗</button></div>
-        <label data-ui>Looking for more?</label><div><button type="button" id="moreLink" data-ui>Try Boothini ↗</button></div>
-        <span></span><p class="hint" data-ui>Boothini is this booth with online extras: AI magic that turns guests' photos into pop art, anime or an oil painting, and photos to phones from anywhere, by QR code, by email and on an event gallery page. That app is free too: credits pay for the online extras, only when you use them.</p>
+      <div class="side">
+        <h2 data-ui>Settings</h2>
+        <nav id="settingsNav" aria-label="Settings sections" data-ui-label="Settings sections"></nav>
+        <button type="button" id="updateNews" hidden></button>
+        <button type="button" id="quit" class="quiet" data-ui>Quit</button>
+      </div>
+      <div class="pages">
+        <section>
+          <h3 data-ui>Event</h3>
+          <p class="hint" data-ui>Blue boxes are what your guests see and use. Amber boxes use the internet. The rest is how the booth works.</p>
+          <div class="card">
+            <h4 data-ui>Event in use</h4>
+            <div class="field wide"><label for="eventId" data-ui>Event</label>
+              <div class="row"><select id="eventId"></select><button type="button" id="newEvent" data-ui>New</button><button type="button" id="removeEvent" class="danger" data-ui>Remove</button></div>
+              <p id="eventStats" class="hint"></p></div>
+          </div>
+          <div class="card guests">
+            <h4 data-ui>What guests see</h4>
+            <div class="field"><label for="eventName" data-ui>Event name</label><input id="eventName" name="eventName"></div>
+            <div class="field"><label for="lang" data-ui>Guests' language</label><select id="lang" name="lang"></select>
+              <p class="hint" data-ui>What guests read on the booth's screens: the buttons, the hints and the countdown. Your own texts (the event's name, a start button text you typed) stay as you wrote them.</p></div>
+            <div class="field"><label for="brandColor" data-ui>Your colour</label><input id="brandColor" name="brandColor" type="color">
+              <p class="hint" data-ui>The colour of the buttons on the guests' screens, and on the page a QR code opens on their phone.</p></div>
+          </div>
+        </section>
+        <section>
+          <h3 data-ui>Start screen</h3>
+          <div class="card guests">
+            <h4 data-ui>Guests can make</h4>
+            <div class="field"><label for="modePhoto" data-ui>📸 Photos</label><input id="modePhoto" name="modePhoto" type="checkbox"></div>
+            <div class="field"><label for="modeBoomerang" data-ui>🔁 Boomerangs</label><input id="modeBoomerang" name="modeBoomerang" type="checkbox"></div>
+            <div class="field"><label for="modeVideo" data-ui>🎬 Video messages, with sound</label><input id="modeVideo" name="modeVideo" type="checkbox"></div>
+            <div class="field sub"><label for="videoSeconds" data-ui>Video length (s)</label><input id="videoSeconds" name="videoSeconds" type="number" min="3" max="60"></div>
+          </div>
+          <div class="card">
+            <h4 data-ui>How it looks</h4>
+            <div class="field"><label for="startTextInput" data-ui>Start button text</label><input id="startTextInput" name="startText"></div>
+            <div class="field wide"><label for="attractDir" data-ui>Start screen pictures (image folder)</label>
+              <div class="row"><input id="attractDir" name="attractDir" readonly placeholder="Optional: shown instead of the camera view" data-ui-placeholder="Optional: shown instead of the camera view"><button type="button" data-choose="attractDir" data-ui>Choose…</button><button type="button" data-clear="attractDir" data-ui>Clear</button></div>
+              <p class="hint" data-ui>One picture is a background; several play as a slideshow until a guest starts.</p></div>
+            <div class="field"><label for="attractOwn" data-ui>Show this event's photos on the start screen</label><input id="attractOwn" name="attractOwn" type="checkbox">
+              <p class="hint" data-ui>The newest twelve play as a slideshow, after your own pictures if there are any. Every guest then sees earlier guests' photos: leave it off where that isn't wanted.</p></div>
+          </div>
+        </section>
+        <section>
+          <h3 data-ui>Photos</h3>
+          <div class="card">
+            <h4 data-ui>Layout</h4>
+            <div class="layout-pick">
+              <img id="preview" alt="Layout preview">
+              <div><select id="templateId" name="templateId" aria-label="Layout" data-ui-label="Layout"></select>
+                <div class="row"><button type="button" id="openEditor" data-ui>Edit layouts…</button><button type="button" id="import" data-ui>Import…</button></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <h4 data-ui>Look</h4>
+            <div class="field"><label for="filter" data-ui>Default look</label><select id="filter" name="filter"></select></div>
+            <div class="field"><label for="glam" data-ui>Glam (skin smoothing)</label><select id="glam" name="glam"><option value="off" data-ui>Off</option><option value="light" data-ui>Light</option><option value="strong" data-ui>Strong</option></select></div>
+            <div class="field"><label for="enhance" data-ui>Auto-enhance photos</label><input id="enhance" name="enhance" type="checkbox"></div>
+            <div class="field wide sub"><label for="lutDir" data-ui>Your looks (folder of .cube colour presets)</label>
+              <div class="row"><input id="lutDir" name="lutDir" readonly placeholder="Optional: film looks, brand colours" data-ui-placeholder="Optional: film looks, brand colours"><button type="button" data-choose="lutDir" data-ui>Choose…</button><button type="button" data-clear="lutDir" data-ui>Clear</button></div>
+              <p class="hint" data-ui>Each .cube file becomes a look for photos, named after the file. Save, and they join the list above.</p></div>
+          </div>
+          <div class="card">
+            <h4 data-ui>Background</h4>
+            <div class="field"><label for="background" data-ui>Default background</label><select id="background" name="background"><option value="none" data-ui>Original</option><option value="blur" data-ui>Blur</option><option value="studio" data-ui>Studio gray</option><option value="white" data-ui>Studio white</option><option value="night" data-ui>Night</option><option value="sunset" data-ui>Sunset</option><option value="img:0" data-ui>First of your backgrounds</option></select></div>
+            <div class="field wide sub"><label for="backgroundDir" data-ui>Your backgrounds (image folder)</label>
+              <div class="row"><input id="backgroundDir" name="backgroundDir" readonly placeholder="Optional: venue, brand or theme images" data-ui-placeholder="Optional: venue, brand or theme images"><button type="button" data-choose="backgroundDir" data-ui>Choose…</button><button type="button" data-clear="backgroundDir" data-ui>Clear</button></div></div>
+            <div class="field"><label for="greenScreen" data-ui>Green screen behind guests</label><input id="greenScreen" name="greenScreen" type="checkbox"></div>
+            <div class="field sub"><label for="chromaTolerance" data-ui>Green screen tolerance</label><input id="chromaTolerance" name="chromaTolerance" type="range" min="1" max="100"></div>
+          </div>
+          <div class="card">
+            <h4 data-ui>Taking the photos</h4>
+            <div class="field"><label for="countdown" data-ui>Countdown (s)</label><input id="countdown" name="countdown" type="number" min="0" max="10"></div>
+            <div class="field"><label for="betweenShots" data-ui>Pause between photos (s)</label><input id="betweenShots" name="betweenShots" type="number" min="0" max="10"></div>
+            <div class="field"><label for="reviewSeconds" data-ui>Finish after no touch for (s)</label><input id="reviewSeconds" name="reviewSeconds" type="number" min="3" max="300"></div>
+            <div class="field"><label for="noBlink" data-ui>Pick the frame without blinks</label><input id="noBlink" name="noBlink" type="checkbox"></div>
+          </div>
+        </section>
+        <section>
+          <h3 data-ui>Guest tools</h3>
+          <p class="hint" data-ui>What guests find on the editing screen, after their photos.</p>
+          <div class="card guests">
+            <div class="field"><label for="guestLooks" data-ui>Guests pick a look</label><input id="guestLooks" name="guestLooks" type="checkbox"></div>
+            <div class="field"><label for="guestRetake" data-ui>Guests retake a single photo</label><input id="guestRetake" name="guestRetake" type="checkbox"></div>
+            <div class="field"><label for="guestBackgrounds" data-ui>Guests change the background</label><input id="guestBackgrounds" name="guestBackgrounds" type="checkbox">
+              <p class="hint" data-ui>Your own backgrounds are under Photos.</p></div>
+            <div class="field"><label for="guestDraw" data-ui>Guests draw and sign on their photos</label><input id="guestDraw" name="guestDraw" type="checkbox"></div>
+            <div class="field"><label for="guestStickers" data-ui>Guests add stickers</label><input id="guestStickers" name="guestStickers" type="checkbox"></div>
+            <div class="field wide sub"><label for="stickerDir" data-ui>Your stickers (PNG folder)</label>
+              <div class="row"><input id="stickerDir" name="stickerDir" readonly placeholder="Optional: logos, hashtags, props" data-ui-placeholder="Optional: logos, hashtags, props"><button type="button" data-choose="stickerDir" data-ui>Choose…</button><button type="button" data-clear="stickerDir" data-ui>Clear</button></div></div>
+          </div>
+        </section>
+        <section>
+          <h3 data-ui>Face swap</h3>
+          <p class="hint" data-ui>Guests put their faces into your scenes: film posters, characters, magazine covers, any picture with a face in it. After their photos, they pick a scene on the editing screen and their face replaces the one in it.</p>
+          <div class="card guests">
+            <div class="field"><label for="guestSwap" data-ui>Offer face swap to guests</label><input id="guestSwap" name="guestSwap" type="checkbox">
+              <p id="swapState" class="hint"></p></div>
+            <div class="field sub"><label for="swapLive" data-ui>Also live: guests pick a character on the start screen and become it on camera</label><input id="swapLive" name="swapLive" type="checkbox"></div>
+          </div>
+          <div class="card">
+            <div class="field wide"><label for="swapDir" data-ui>1. Your scenes (a folder of pictures)</label>
+              <div class="row"><input id="swapDir" name="swapDir" readonly placeholder="Not chosen yet" data-ui-placeholder="Not chosen yet"><button type="button" data-choose="swapDir" data-ui>Choose…</button><button type="button" data-clear="swapDir" data-ui>Clear</button></div></div>
+          </div>
+          <div class="card online">
+            <div class="field"><label data-ui>2. Face swap models</label><button type="button" id="swapGet" data-ui>Download now</button>
+              <p id="swapStatus" class="hint"></p></div>
+          </div>
+        </section>
+        <section>
+          <h3 data-ui>Sharing</h3>
+          <div class="card guests">
+            <div class="field"><label for="localShare" data-ui>Guests get their photo on their phone (QR code, same Wi-Fi)</label><input id="localShare" name="localShare" type="checkbox">
+              <p id="shareStatus" class="hint"></p></div>
+          </div>
+        </section>
+        <section>
+          <h3 data-ui>Guest details</h3>
+          <p class="hint"><span data-ui>A short form on the booth's screen: who your guests are, and one question of yours. Guests can always skip it. What they send is saved as</span> <code>guests.csv</code> <span data-ui>in the event's photos folder (</span><b data-ui>Open photos</b><span data-ui>), which opens in any spreadsheet.</span></p>
+          <div class="card">
+            <div class="field"><label for="guestForm" data-ui>Ask guests</label><select id="guestForm" name="guestForm"><option value="off" data-ui>Not at all</option><option value="before" data-ui>Before their photos</option><option value="after" data-ui>After their photos, when they tap Done</option></select></div>
+          </div>
+          <div class="card guests">
+            <h4 data-ui>Who they are</h4>
+            <div class="field"><label for="formName" data-ui>Their name</label><input id="formName" name="formName" type="checkbox"></div>
+            <div class="field"><label for="formEmail" data-ui>Their email address</label><input id="formEmail" name="formEmail" type="checkbox"></div>
+            <div class="field wide sub"><label for="formConsent" data-ui>What they agree to</label><input id="formConsent" name="formConsent" maxlength="200">
+              <p class="hint" data-ui>Shown with a box to tick under the email field: an address is only saved with the tick, together with this sentence. Say here what you will use it for; the law in most countries wants that.</p></div>
+          </div>
+          <div class="card guests">
+            <h4 data-ui>One question of yours</h4>
+            <div class="field wide"><label for="formQuestion" data-ui>Your question</label><input id="formQuestion" name="formQuestion" maxlength="120" placeholder="Optional: How do you know the couple?" data-ui-placeholder="Optional: How do you know the couple?"></div>
+            <div class="field wide"><label for="formChoices" data-ui>Answers to pick from</label><input id="formChoices" name="formChoices" maxlength="300" placeholder="Optional, separated by commas: Bride, Groom, Work. Empty: guests type an answer" data-ui-placeholder="Optional, separated by commas: Bride, Groom, Work. Empty: guests type an answer"></div>
+          </div>
+        </section>
+        <section>
+          <h3 data-ui>Camera</h3>
+          <div class="card">
+            <div class="field wide"><label for="cameraId" data-ui>Camera</label>
+              <div class="row"><select id="cameraId" name="cameraId"></select><button type="button" id="testShot" hidden data-ui>Test shot</button></div>
+              <p id="cameraInfo" class="hint"></p>
+              <img id="testShotImg" alt="Test shot" hidden></div>
+            <div class="field"><label for="mirror" data-ui>Mirror camera</label><input id="mirror" name="mirror" type="checkbox"></div>
+            <details id="supportedCameras" class="hint"><summary data-ui>Cameras the booth controls over USB (beta): shutter, flash, full-resolution photos. Any other works as a webcam.</summary><div></div></details>
+          </div>
+          <div class="card" id="camProps" hidden>
+            <h4 data-ui>Camera settings</h4>
+            <div id="camPropList" class="cam-props"></div>
+            <div class="cam-actions"><button type="button" id="camAuto" data-ui>Auto</button><button type="button" id="camMatch" data-ui>Set exposure from test shots</button></div>
+            <p id="camPropsNote" class="hint"></p>
+          </div>
+          <div class="card">
+            <div class="field"><label for="micId" data-ui>Microphone (video messages)</label><select id="micId" name="micId"></select></div>
+          </div>
+        </section>
+        <section>
+          <h3 data-ui>Printing</h3>
+          <div class="card">
+            <div class="field"><label for="printer" data-ui>Printer</label><select id="printer" name="printer"></select></div>
+            <div class="field"><label for="copies" data-ui>Copies</label><input id="copies" name="copies" type="number" min="1" max="10"></div>
+            <div class="field"><label for="autoPrint" data-ui>Print automatically</label><input id="autoPrint" name="autoPrint" type="checkbox"></div>
+            <div class="field"><label for="print2up" data-ui>Fill a 4×6 sheet with strips</label><input id="print2up" name="print2up" type="checkbox">
+              <p class="hint" data-ui>Two 2×6 strips side by side, or three 2×4 strips, to cut apart. Off: one strip a print, for a printer that takes strips as they are.</p></div>
+          </div>
+        </section>
+        <section>
+          <h3 data-ui>This computer</h3>
+          <div class="card">
+            <h4 data-ui>At an event</h4>
+            <p class="hint" data-ui>Everything in this panel is for you, not your guests. At an event, lock it with a PIN and fill the screen.</p>
+            <div class="field"><label for="pin" data-ui>Settings PIN</label><input id="pin" name="pin" type="password" inputmode="numeric" placeholder="Leave empty for no PIN" data-ui-placeholder="Leave empty for no PIN" autocomplete="off"></div>
+            <div class="field"><label for="kiosk" data-ui>Fullscreen kiosk</label><input id="kiosk" name="kiosk" type="checkbox"></div>
+          </div>
+          <div class="card">
+            <div class="field wide"><label for="outputDir" data-ui>Save photos to</label>
+              <div class="row"><input id="outputDir" name="outputDir" readonly><button type="button" id="choose" data-ui>Choose…</button></div></div>
+            <div class="field"><label for="uiLang" data-ui>App language</label><select id="uiLang" name="uiLang"></select>
+              <p class="hint" data-ui>The language of the settings, the setup guide and the layout editor.</p></div>
+          </div>
+        </section>
+        <section>
+          <h3 data-ui>About</h3>
+          <div class="card online">
+            <div class="field"><label data-ui>Version</label><div class="row"><button type="button" id="updateNow" class="primary" hidden data-ui>Restart and update</button><button type="button" id="updateCheck" hidden data-ui>Look now</button></div>
+              <p id="version"></p><p id="updateStatus" class="hint"></p></div>
+            <div class="field"><label for="autoInstall" data-ui>Install new versions automatically</label><input id="autoInstall" name="autoInstall" type="checkbox">
+              <p class="hint" data-ui>Off: the app asks every few hours whether there is a new version, tells you here, and you start the update when it suits you. On: it also downloads the new version by itself and installs it when nobody is using the booth.</p></div>
+          </div>
+          <div class="card">
+            <div class="field wide"><label data-ui>Source and help</label><div><button type="button" id="repoLink">github.com/robert-schmidt/open-photo-booth ↗</button></div></div>
+            <div class="field"><label data-ui>Looking for more?</label><button type="button" id="moreLink" data-ui>Try Boothini ↗</button>
+              <p class="hint" data-ui>Boothini is this booth with online extras: AI magic that turns guests' photos into pop art, anime or an oil painting, and photos to phones from anywhere, by QR code, by email and on an event gallery page. That app is free too: credits pay for the online extras, only when you use them.</p></div>
+          </div>
+        </section>
       </div>
       <div class="footer">
         <button type="button" id="openFolder" data-ui>Open photos</button>
-        <button type="button" id="quit" data-ui>Quit</button>
         <span class="spacer"></span>
         <button type="button" id="cancelSettings" data-ui>Cancel</button>
         <button type="button" id="saveSettings" class="primary" data-ui hidden>Save &amp; close</button>
@@ -536,6 +719,12 @@
       </div>
     </section>
     <div class="footer"><button type="button" id="setupBack" data-ui>Back</button><span class="spacer"></span><button type="button" id="setupMore" hidden data-ui>All settings</button><button type="button" id="setupNext" class="primary" data-ui>Next</button></div>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="confirmText">
+    <form method="dialog" style="padding: 0">
+      <p id="confirmText"></p>
+      <div class="footer"><span class="spacer"></span><button value="" data-ui>Cancel</button><button id="confirmYes" value="yes"></button></div>
+    </form>
   </dialog>
   <dialog id="pinDialog">
     <form id="pinForm" method="dialog">
