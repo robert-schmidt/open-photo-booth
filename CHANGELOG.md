@@ -5,12 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-27
+
 ### Added
 
 - **Photos the right way round.** With **Settings → Camera → Turn photos the right way round** on, guests still see themselves as in a mirror while they pose, but their photos, boomerangs and prints are turned back, so the text on a shirt can be read. Off by default: photos stay mirrored like the preview, as before ([#7](https://github.com/robert-schmidt/open-photo-booth/issues/7)).
-
 - **A full-screen switch in the settings**, under **This computer**: it hides the window's frame and the taskbar, or brings them back, at once. The same as F11, for a touch screen without a keyboard ([#8](https://github.com/robert-schmidt/open-photo-booth/issues/8)).
-
 - **Duplicate an event.** **Settings → Event → Duplicate** makes a copy of the event in use, with all its settings and none of its photos: give it a name and it's ready. **New** still goes through the setup guide ([#9](https://github.com/robert-schmidt/open-photo-booth/issues/9)).
 
 ### Fixed
@@ -214,7 +214,8 @@ First public release.
 - **Input:** `Space`/`Enter` start a session, for USB buttons and foot pedals.
 - **Installers:** macOS (Apple Silicon and Intel, ad-hoc signed) and Windows, built and published by GitHub Actions.
 
-[Unreleased]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.5.3...v0.6.0
 [0.5.3]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.5.2...v0.5.3
