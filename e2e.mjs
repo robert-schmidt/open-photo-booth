@@ -216,6 +216,25 @@ try {
   assert.ok(await evaluate('current.shots.every(s => s.width * s.height <= 3840 * 2160 && s.height > 2000)'), 'edited at up to 4K')
   await evaluate('Review.finish()')
   const backOnWebcam = '!Camera.controlled() && video.videoWidth > 0 && video.videoWidth !== 1024', backOnCamera = 'Camera.controlled() && video.videoWidth === 1024'
+  // The preview is a mirror and the photos are too, unless the booth turns them the right way round: then a photo has
+  // the same side left as the camera's picture. The same for a frame of the live view, the camera's own photo and a boomerang.
+  const turned = photo => evaluate(`(async () => {
+    const small = (src, flip) => { const c = canvas(64, 64), x = c.getContext('2d'); if (flip) x.setTransform(-1, 0, 0, 1, 64, 0); x.drawImage(src, 0, 0, 64, 64); return x.getImageData(0, 0, 64, 64).data }
+    const p = small(await ${photo}), off = d => d.reduce((n, v, i) => n + Math.abs(v - p[i]), 0) / d.length, [mirror, right] = [off(small(video, true)), off(small(video))]
+    return Math.min(mirror, right) > Math.max(mirror, right) / 2 ? 'unclear: ' + [mirror, right] : mirror < right ? 'mirrored' : 'right'
+  })()`)
+  for (const [on, way] of [[true, 'right'], [false, 'mirrored']]) {
+    await evaluate(`booth.saveSettings({ ...settings, unmirror: ${on} }).then(s => { settings = s; return applySettings() })`)
+    await until(backOnCamera)
+    assert.ok(await evaluate(`video.classList.contains('mirror')`), 'the preview stays a mirror')
+    assert.equal(await turned('grab()'), way)
+    assert.equal(await turned('Camera.photo()'), way)
+    await evaluate(`void Capture.start('boomerang')`)
+    await until(`screen() === 'clip'`)
+    assert.equal(await turned('current.frames[0]'), way)
+    await evaluate('Capture.finish(false)')
+    await evaluate('Promise.all([current.saved, current.clip])')
+  }
   await evaluate(`booth.camera.sim('unplug')`)
   await until(backOnWebcam)
   await evaluate('requestSettings()')
@@ -280,7 +299,7 @@ try {
   await evaluate(`(p => { p.value = ${JSON.stringify(first)}; p.dispatchEvent(new Event('change')) })(document.querySelector('#eventId'))`)
   await until(`settings.eventId === ${JSON.stringify(first)} && document.querySelector('#eventId').value === ${JSON.stringify(first)} && form.eventName.value !== 'Gala'`) // the settings refilled
   assert.equal(await evaluate('form.eventName.value + "|" + form.countdown.value'), 'Anna & Ben|1')
-  assert.equal(await evaluate('document.querySelector("#eventStats").textContent'), '3 sessions, 0 prints') // the first session and the controlled camera's two
+  assert.equal(await evaluate('document.querySelector("#eventStats").textContent'), '5 sessions, 0 prints') // the first session, the controlled camera's two and its two boomerangs
   await evaluate('document.querySelector("#settings").close()')
   await evaluate(`booth.removeEvent(${JSON.stringify(gala)})`)
   assert.deepEqual((await evaluate('booth.listEvents()')).events.map(e => e.eventName), ['Anna & Ben'])

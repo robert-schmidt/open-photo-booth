@@ -1,4 +1,4 @@
-/* global tr, booth, $, settings, current: writable, template, compose, save, printCurrent, show, screen, toast, canvas, sleep, stream, video, startSession, FILTERS, FX, Review, Swap */
+/* global tr, booth, $, settings, mirrored, current: writable, template, compose, save, printCurrent, show, screen, toast, canvas, sleep, stream, video, startSession, FILTERS, FX, Review, Swap */
 // Capture modes. Guests pick Photos, Boomerang or Video message on the start screen (the event chooses which).
 // A boomerang is a short burst played forward and back; a video message has sound. Both save as MP4, take a look, and
 // share like photos; a boomerang also makes a flip-book layout of its frames, which is what Print prints.
@@ -49,10 +49,10 @@ const Capture = (() => {
     $('#count').textContent = ''
   }
 
-  // One camera frame, mirrored like the live view, at most 1280 px wide (24 full 4K frames would need gigabytes).
+  // One camera frame, mirrored like the photos, at most 1280 px wide (24 full 4K frames would need gigabytes).
   function grabSmall() {
     const k = Math.min(1, 1280 / video.videoWidth), c = canvas(Math.round(video.videoWidth * k), Math.round(video.videoHeight * k)), ctx = c.getContext('2d')
-    if (settings.mirror) ctx.setTransform(-1, 0, 0, 1, c.width, 0)
+    if (mirrored()) ctx.setTransform(-1, 0, 0, 1, c.width, 0)
     ctx.drawImage(video, 0, 0, c.width, c.height)
     return c
   }

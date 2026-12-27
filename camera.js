@@ -1,4 +1,4 @@
-/* global booth, settings, canvas, toast, startCamera, video, screen, trUI */
+/* global booth, settings, mirrored, canvas, toast, startCamera, video, screen, trUI */
 // The camera. A webcam comes through getUserMedia, and so does a camera in its own webcam (USB streaming) mode or behind
 // an HDMI capture card. A camera the booth controls itself (cameras.js) sends its live view as JPEG frames, drawn
 // into a canvas that streams like a webcam, so the preview, face swap, boomerangs and video messages work the same; its
@@ -80,14 +80,14 @@ const Camera = (() => {
 
   const controlled = () => !!tether && !lost
 
-  // A photo with the camera's own shutter, as a canvas of up to 4K's size, mirrored like the preview if the event asks.
+  // A photo with the camera's own shutter, as a canvas of up to 4K's size, mirrored like the preview if the booth's settings ask.
   // The camera's file comes along as .original, which is what gets saved (see save() in app.js), never mirrored.
   async function photo() {
     const jpeg = await booth.camera.shoot()
     const img = await createImageBitmap(new Blob([jpeg], { type: 'image/jpeg' }))
     const k = Math.min(1, Math.sqrt(PIXELS / (img.width * img.height)))
     const c = canvas(Math.round(img.width * k), Math.round(img.height * k)), x = c.getContext('2d')
-    if (settings.mirror) x.setTransform(-1, 0, 0, 1, c.width, 0)
+    if (mirrored()) x.setTransform(-1, 0, 0, 1, c.width, 0)
     x.drawImage(img, 0, 0, c.width, c.height)
     c.camera = { width: img.width, height: img.height }
     img.close()
