@@ -109,9 +109,11 @@ async function startSlides() {
   if (slides.length > 1) slideTimer = setInterval(next, 7000)
 }
 
+// Whether photos come out mirrored, like the preview: not when the booth turns them the right way round.
+const mirrored = () => settings.mirror && !settings.unmirror
 function grab() {
   const c = canvas(video.videoWidth, video.videoHeight), ctx = c.getContext('2d')
-  if (settings.mirror) ctx.setTransform(-1, 0, 0, 1, c.width, 0)
+  if (mirrored()) ctx.setTransform(-1, 0, 0, 1, c.width, 0)
   ctx.drawImage(video, 0, 0)
   return c
 }

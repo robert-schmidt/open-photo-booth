@@ -154,6 +154,9 @@ const UI_TEXTS = {
   'Cameras the booth controls over USB (beta): shutter, flash, full-resolution photos. Any other works as a webcam.': 'Cámaras que la cabina controla por USB (beta): disparador, flash y fotos a resolución completa. Cualquier otra funciona como webcam.',
   'Microphone (video messages)': 'Micrófono (mensajes de vídeo)',
   'Mirror camera': 'Espejo de cámara',
+  'Guests see themselves as in a mirror, which is what most expect.': 'Los invitados se ven como en un espejo, que es lo que casi todos esperan.',
+  'Turn photos the right way round': 'Fotos sin efecto espejo',
+  'The camera view stays a mirror, but photos, boomerangs and prints come out as others see your guests: the text on a shirt can be read.': 'La vista de la cámara sigue siendo un espejo, pero las fotos, los bumeranes y las impresiones salen como los demás ven a tus invitados: el texto de una camiseta se puede leer.',
   // Photos and guests
   'Photos': 'Fotos',
   'Layout': 'Diseño',

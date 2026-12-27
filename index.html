@@ -624,7 +624,10 @@
               <div class="row"><select id="cameraId" name="cameraId"></select><button type="button" id="testShot" hidden data-ui>Test shot</button></div>
               <p id="cameraInfo" class="hint"></p>
               <img id="testShotImg" alt="Test shot" hidden></div>
-            <div class="field"><label for="mirror" data-ui>Mirror camera</label><input id="mirror" name="mirror" type="checkbox"></div>
+            <div class="field"><label for="mirror" data-ui>Mirror camera</label><input id="mirror" name="mirror" type="checkbox">
+              <p class="hint" data-ui>Guests see themselves as in a mirror, which is what most expect.</p></div>
+            <div class="field sub"><label for="unmirror" data-ui>Turn photos the right way round</label><input id="unmirror" name="unmirror" type="checkbox">
+              <p class="hint" data-ui>The camera view stays a mirror, but photos, boomerangs and prints come out as others see your guests: the text on a shirt can be read.</p></div>
             <details id="supportedCameras" class="hint"><summary data-ui>Cameras the booth controls over USB (beta): shutter, flash, full-resolution photos. Any other works as a webcam.</summary><div></div></details>
           </div>
           <div class="card" id="camProps" hidden>

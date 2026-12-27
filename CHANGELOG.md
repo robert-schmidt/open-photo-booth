@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- **Photos the right way round.** With **Settings → Camera → Turn photos the right way round** on, guests still see themselves as in a mirror while they pose, but their photos, boomerangs and prints are turned back, so the text on a shirt can be read. Off by default: photos stay mirrored like the preview, as before ([#7](https://github.com/robert-schmidt/open-photo-booth/issues/7)).
+
 ## [0.7.0] - 2026-12-25
 
 ### Added

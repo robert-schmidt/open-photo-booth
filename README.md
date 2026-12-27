@@ -197,6 +197,7 @@ The menu has three parts, and each page is a few boxes. A box's colour says what
 | **Camera** | Which camera to use. A camera the booth controls is marked *controlled over USB*; the line below says what the camera in use delivers, and **Test shot** takes one photo with it |
 | **Microphone** | For video messages |
 | **Mirror camera** | Flips the preview and photos like a mirror (what most guests expect) |
+| **Turn photos the right way round** | With **Mirror camera** on: only the preview is a mirror. Photos, boomerangs and prints come out as others see your guests, so the text on a shirt can be read. Off by default. (Video messages, and the files of a camera the booth controls, are never mirrored) |
 | **Printer** | *Ask each time* shows the print dialog; choosing a printer prints silently |
 | **Copies** | Copies per print. When a print is a sheet of strips, that many sheets |
 | **Print automatically** | Prints every session without anyone pressing Print |
