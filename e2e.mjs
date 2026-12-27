@@ -309,9 +309,11 @@ try {
   const settingsOf = `(({ eventId, eventName, ...rest }) => Object.entries(rest).join())(settings)`, was = await evaluate(settingsOf)
   await evaluate('requestSettings()')
   await until('document.querySelector("#settings").open')
+  // Every message is noted: another one may take its place at once.
+  await evaluate(`window.said = []; new MutationObserver(l => said.push(...l.flatMap(m => [...m.addedNodes].map(n => n.data)))).observe(document.querySelector('#toast'), { childList: true })`)
   await evaluate(`showSection('Event'); document.querySelector('#duplicateEvent').click()`)
   await until(`settings.eventName === 'Anna & Ben (copy)' && document.activeElement === form.eventName`)
-  assert.ok(await evaluate(`(t => t.matches(':popover-open.on') && t.textContent.startsWith('This is the copy'))(document.querySelector('#toast'))`), 'and a message over the settings says so')
+  assert.ok(await evaluate(`document.querySelector('#toast').matches(':popover-open.on') && said.includes('This is the copy: give it a name of its own.')`), `and a message over the settings says so: ${await evaluate('said.join(" | ")')}`)
   await shot('event-duplicated.jpg')
   assert.equal(await evaluate(settingsOf), was, 'the copy has the settings of the event it was made from')
   assert.equal(await evaluate('document.querySelector("#eventStats").textContent'), '0 sessions, 0 prints')
