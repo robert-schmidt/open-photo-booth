@@ -57,6 +57,10 @@ inline void lostEvent() { json("{\"event\":\"lost\"}"); } // the open camera wen
 // Runs the platform's event loop until done() is true, for up to ms milliseconds; then throws Error("timeout", what).
 // For SDKs that answer on threads of their own, or need the main thread's loop meanwhile. Live view waits meanwhile.
 void await(const std::function<bool()>& done, int ms, const std::string& what);
+inline void pause(int ms) {
+  auto end = Clock::now() + std::chrono::milliseconds(ms);
+  await([&] { return Clock::now() >= end; }, ms + 1000, "");
+}
 
 fs::path exeDir(); // the folder camera-helper runs from, where the SDKs' files sit
 

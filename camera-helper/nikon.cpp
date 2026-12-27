@@ -82,10 +82,11 @@ struct Nikon : Backend {
   bool ready = false, connected = false, on = false;
   std::string openId, openName;
   Clock::time_point focused;
+  std::atomic<bool> focusing{false};
   std::atomic<bool> changed{false}; // cameras came or went
   std::mutex mu; // what the callbacks bring:
   std::string lv; bool fresh = false;
-  std::vector<fs::path> saved; bool failed = false;
+  std::vector<fs::path> saved; bool failed = false; // the photos' names: the module doesn't say the folder
   std::map<ULONG, ULONG> ops; // what the open camera allows for each capability (kNkMAIDCapOperation bits), as it said on connecting
 
   // Runs f where the module's calls run, and waits for it.
@@ -180,14 +181,21 @@ struct Nikon : Backend {
   void close() override {
     openId.clear();
     if (!connected) return;
+    // Disconnecting leaves live view on in the camera, and the next program to connect couldn't start it.
+    run([&] { if (on) stopLive(nullptr, nullptr); disconnect(); });
     connected = on = false;
-    run([&] { disconnect(); });
   }
 
   void live(bool v) override {
     if (v == on) return;
     NKERROR err;
     run([&] { err = v ? startLive(nullptr, nullptr) : stopLive(nullptr, nullptr); });
+    // Left on in the camera by a program that was cut off, live view doesn't start: it's stopped first.
+    for (int tries = 0; v && err == kNkMAIDAPIResult_StartLiveViewFailed && tries < 4; tries++) {
+      run([&] { stopLive(nullptr, nullptr); });
+      pause(300);
+      run([&] { err = startLive(nullptr, nullptr); });
+    }
     if (err != kNkMAIDResult_NoError && err != kNkMAIDAPIResult_LiveViewAlreadyStarted && err != kNkMAIDAPIResult_LiveViewAlreadyStopped)
       throw Error("failed", "live view didn't " + std::string(v ? "start" : "stop") + " (" + std::to_string(err) + ")");
     on = v;
@@ -195,7 +203,8 @@ struct Nikon : Backend {
 
   // Autofocus now, without waiting for it: the shot follows a second later.
   void focus() override {
-    run([&] { operation(kNkMAIDCapability_AutoFocus, [](NKREF, NKERROR) {}, nullptr); });
+    focusing = true;
+    run([&] { if (operation(kNkMAIDCapability_AutoFocus, [](NKREF, NKERROR) { self->focusing = false; }, nullptr) != kNkMAIDResult_NoError) focusing = false; });
     focused = Clock::now();
   }
 
@@ -212,7 +221,13 @@ struct Nikon : Backend {
 
   std::string shoot(const fs::path& dir) override {
     if (!connected) throw Error("not_connected", "camera not connected");
-    { std::lock_guard<std::mutex> l(mu); saved.clear(); failed = false; }
+    std::error_code ec;
+    {
+      std::lock_guard<std::mutex> l(mu);
+      for (auto& f : saved) fs::remove(dir / f, ec); // came after the last shot's JPEG: its RAW file
+      saved.clear(), failed = false;
+    }
+    try { await([&] { return !focusing || Clock::now() - focused > 3s; }, 3000, ""); } catch (const Error&) {} // still focusing
     MAIDShootingStructure p{};
     p.ShootingType = kNkSDKShootingTypeSingle;
     p.bAutoFocus = Clock::now() - focused > 3s;
@@ -225,17 +240,18 @@ struct Nikon : Backend {
     // The JPEG, when the camera saves RAW and JPEG; a RAW file is deleted (ponytail: keep it when operators want RAW).
     fs::path jpeg;
     bool raw = false, lost = false;
-    std::error_code ec;
+    Clock::time_point rawAt;
     await([&] {
       std::lock_guard<std::mutex> l(mu);
-      for (auto& f : saved) {
+      for (auto& name : saved) {
+        const fs::path f = dir / name;
         auto ext = f.extension().u8string();
         if (ext == ".JPG" || ext == ".jpg" || ext == ".JPEG" || ext == ".jpeg") jpeg = f;
-        else raw = true, fs::remove(f, ec);
+        else raw = true, rawAt = Clock::now(), fs::remove(f, ec);
       }
       saved.clear();
       lost = failed;
-      return !jpeg.empty() || failed;
+      return !jpeg.empty() || failed || (raw && Clock::now() - rawAt > 5s); // the JPEG comes right before or after the RAW file
     }, 12000, "the camera didn't send the photo");
     if (jpeg.empty() && raw) throw Error("raw_only", "the camera saves RAW only: set its image quality to JPEG or RAW+JPEG");
     if (jpeg.empty() || lost) throw Error("failed", "the camera couldn't send the photo");
@@ -247,6 +263,7 @@ struct Nikon : Backend {
       bool here = false;
       for (auto& d : devices(true)) here |= d.second.id == openId;
       if (!here) {
+        on = false; // nothing to stop
         close();
         return lostEvent();
       }

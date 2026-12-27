@@ -27,8 +27,8 @@
 //
 // libgphoto2 never runs in the process the makers' SDKs run in: with --gphoto the helper has libgphoto2's cameras and
 // nothing else, without it the makers' and never libgphoto2's. The app starts one of each (cameras.js). libgphoto2
-// looks at every USB device itself, through a libusb of its own, and that has crashed the helper with a camera plugged
-// in that Nikon's SDK controls: apart, it can't take a maker's camera down with it.
+// looks at every USB device itself, through a libusb of its own: apart, a crash there (#5) can't take a maker's camera
+// down with it.
 //
 // Usage: camera-helper [--gphoto] [--dir <folder for photos>] [--sim <live view.jpg> <photo.jpg>]
 //        camera-helper probe [--gphoto] [--sim ...]   tries the first camera it finds and says how it went (for trying bodies)

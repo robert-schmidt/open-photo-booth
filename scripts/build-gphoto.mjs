@@ -63,7 +63,7 @@ for (const arch of archs) {
     run('make', ['install', `DESTDIR=${stage}`], cwd)
   }
   make('libtool-2.6.2/libltdl', '--enable-ltdl-install')
-  make('libusb-1.0.30')
+  make('libusb-1.0.30', 'ac_cv_func_pipe2=no') // configure finds pipe2 in a new Xcode, but macOS has it from 27.0 only: it uses pipe instead
   make('libgphoto2-2.5.34', '--disable-nls', '--without-libexif', '--without-libxml-2.0', '--without-gdlib', '--without-libcurl', '--without-jpeg',
     '--disable-serial', '--disable-disk', '--disable-ptpip', '--enable-vusb', '--with-camlibs=ptp2', `PKG_CONFIG=${pkgConfig}`,
     `camlibdir=${prefix}/camlibs`, `iolibdir=${prefix}/iolibs`, `LTDLINCL=-I${at}/include`, `LIBLTDL=-L${at}/lib -lltdl`,
@@ -87,5 +87,8 @@ for (const f of [...libs, 'camlibs/ptp2.so', 'iolibs/usb1.so', 'iolibs/vusb.so']
   // The linker's signature no longer fits the changed file, and arm64 loads nothing unsigned.
   run('codesign', ['-f', '-s', '-', to])
   if (read('otool', '-L', to).includes(`\t${prefix}/`)) throw new Error(`${to} still refers to a library in ${prefix}`)
+  // A system function newer than the oldest macOS supported is linked weakly: there it's null, and calling it crashes (#5).
+  const newer = read('nm', '-mu', to).match(/weak external (\w+) \(from libSystem\)/)
+  if (newer) throw new Error(`${to} uses ${newer[1]}, which macOS 12.1 doesn't have`)
 }
 console.log(`libgphoto2 built for ${archs.join(' and ')} in ${Math.round(performance.now() / 1000)} s: ${out} (camera driver ptp2, port usb1; vusb for tests only)`)

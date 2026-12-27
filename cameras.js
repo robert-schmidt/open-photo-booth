@@ -4,9 +4,9 @@
 // its own, so a crash or hang in one can't take the booth down: when it crashes or stops answering, it's restarted and
 // the camera opened again.
 // Two of them run: 'sdk' with the makers' SDKs (and the simulated camera), 'gphoto' with libgphoto2 (macOS; Canon EOS,
-// Nikon DSLRs, older Sony). libgphoto2 goes over every USB device itself, and in one process with the makers' SDKs it
-// crashed the helper for a Nikon Z that Nikon's SDK controls. So it has a process to itself, and it isn't asked at
-// all while a maker's SDK has a camera.
+// Nikon DSLRs, older Sony). libgphoto2 goes over every USB device itself, the ones the makers' SDKs control
+// too. So it has a process to itself, where a crash of its own leaves them alone, and it isn't asked at all while a
+// maker's SDK has a camera.
 // BOOTH_SIM_CAMERA=<photo.jpg> adds a simulated camera showing that photo, for development and tests.
 const { app, nativeImage } = require('electron')
 const { spawn } = require('node:child_process')

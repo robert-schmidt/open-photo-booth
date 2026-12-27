@@ -20,10 +20,6 @@ using namespace std::chrono_literals;
 static std::string utf8(const CrChar* s) { return s ? fs::path(s).u8string() : ""; }
 static std::string idOf(const SDK::ICrCameraObjectInfo* c) { return "sony:" + utf8(reinterpret_cast<const CrChar*>(c->GetId())); }
 static std::string nameOf(const SDK::ICrCameraObjectInfo* c) { return "Sony " + utf8(c->GetModel()); }
-static void pause(int ms) {
-  auto end = Clock::now() + std::chrono::milliseconds(ms);
-  await([&] { return Clock::now() >= end; }, ms + 1000, "");
-}
 
 // The settings the app shows (Prop in helper.h), each with the SDK's property for it.
 struct Setting { const char* key; CrInt32u code; };
