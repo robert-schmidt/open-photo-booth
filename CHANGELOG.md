@@ -9,8 +9,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - **Photos the right way round.** With **Settings → Camera → Turn photos the right way round** on, guests still see themselves as in a mirror while they pose, but their photos, boomerangs and prints are turned back, so the text on a shirt can be read. Off by default: photos stay mirrored like the preview, as before ([#7](https://github.com/robert-schmidt/open-photo-booth/issues/7)).
 
+- **A full-screen switch in the settings**, under **This computer**: it hides the window's frame and the taskbar, or brings them back, at once. The same as F11, for a touch screen without a keyboard ([#8](https://github.com/robert-schmidt/open-photo-booth/issues/8)).
+
 ### Fixed
 
+- **Saving the settings on Windows no longer ends full screen.** A booth put in full screen with F11 went back to a window at every save.
 - **The setup guide fits a small window.** Its buttons were partly cut off in the smallest one.
 
 ## [0.7.0] - 2026-12-25

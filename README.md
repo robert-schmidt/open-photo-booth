@@ -203,7 +203,8 @@ The menu has three parts, and each page is a few boxes. A box's colour says what
 | **Print automatically** | Prints every session without anyone pressing Print |
 | **Fill a 4×6 sheet with strips** | Prints a 2×6 strip twice, side by side, or a 2×4 strip three times on 4×6 paper, ready to cut apart. Off: one strip a print |
 | **Settings PIN** | If set, the PIN is required to open settings; leave empty to disable |
-| **Fullscreen kiosk** | Locks the booth fullscreen. Use **Quit** in settings to close the app |
+| **Full screen** | Fills the screen and hides the window's frame and the taskbar, or brings them back, at once and without saving. The same as **F11** on Windows, for a touch screen without a keyboard. After a restart the app opens in a window again |
+| **Fullscreen kiosk** | Locks the booth fullscreen, and starts it that way. Use **Quit** in settings to close the app |
 | **Save photos to** | The main photos folder; each event gets a subfolder |
 | **App language** | The operator's screens (settings, setup guide and layout editor) in English or Español, for this booth. It doesn't change the event's **Guests' language**. |
 | **New versions** | Every few hours the app asks this project's GitHub releases whether there is a new version. When there is, the settings say so (and the ⚙️ on the start screen gets a dot), and **Update to …** downloads it, installs it and restarts the app: about a minute, at a time you choose. Nothing changes on the booth until you press it |

@@ -656,7 +656,10 @@
             <h4 data-ui>At an event</h4>
             <p class="hint" data-ui>Everything in this panel is for you, not your guests. At an event, lock it with a PIN and fill the screen.</p>
             <div class="field"><label for="pin" data-ui>Settings PIN</label><input id="pin" name="pin" type="password" inputmode="numeric" placeholder="Leave empty for no PIN" data-ui-placeholder="Leave empty for no PIN" autocomplete="off"></div>
-            <div class="field"><label for="kiosk" data-ui>Fullscreen kiosk</label><input id="kiosk" name="kiosk" type="checkbox"></div>
+            <div class="field"><label for="fullScreen" data-ui>Full screen</label><input id="fullScreen" type="checkbox">
+              <p class="hint" data-ui>Hides the window's frame and the taskbar. Works at once, without saving. After a restart the app opens in a window again.</p></div>
+            <div class="field"><label for="kiosk" data-ui>Fullscreen kiosk</label><input id="kiosk" name="kiosk" type="checkbox">
+              <p class="hint" data-ui>Stays in full screen and starts in it: for the event itself.</p></div>
           </div>
           <div class="card">
             <div class="field wide"><label for="outputDir" data-ui>Save photos to</label>

@@ -54,7 +54,7 @@ process.env.BOOTH_CAMERA_TIMEOUT = '4000' // a stuck camera-helper is restarted 
 
 // BOOTH_APP runs a built app instead, fuses and all (e.g. "dist/mac-arm64/Open Photo Booth.app/Contents/MacOS/Open Photo Booth").
 const built = process.env.BOOTH_APP
-const proc = spawn(built || electron, [...(built ? [] : [import.meta.dirname]), `--user-data-dir=${profile}`, '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--use-mock-keychain', '--remote-debugging-port=9333'], { stdio: ['ignore', 'ignore', 'pipe'] })
+const proc = spawn(built || electron, [...(built ? [] : ['-r', path.join(import.meta.dirname, 'test', 'fullscreen.js'), import.meta.dirname]), `--user-data-dir=${profile}`, '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--use-mock-keychain', '--remote-debugging-port=9333'], { stdio: ['ignore', 'ignore', 'pipe'] })
 let errors = '', finished = false
 proc.stderr.on('data', d => { errors += d })
 proc.on('exit', code => {
@@ -706,6 +706,28 @@ try {
   await until('document.querySelector("#settings").open')
   await evaluate(`booth.saveSettings({ ...settings, pin: '' }).then(s => { settings = s })`)
   console.log('pin ok')
+
+  // 2a. Full screen (pretended, see test/fullscreen.js): the switch and the window follow each other, there is nothing to
+  // save, saving other settings leaves it alone, and kiosk mode holds it.
+  if (!built) {
+    await until('document.querySelector("#settings").open')
+    const full = on => until(`booth.fullScreen().then(f => f === ${on} && document.querySelector('#fullScreen').checked === ${on})`, 3000)
+    await full(false)
+    await evaluate(`document.querySelector('#fullScreen').click()`)
+    await full(true)
+    assert.ok(await evaluate(`document.querySelector('#saveSettings').hidden`), 'nothing to save')
+    await evaluate(`booth.saveSettings(settings).then(s => { settings = s; return openSettings() })`)
+    await full(true)
+    await evaluate(`void booth.fullScreen(false)`) // not by the switch, as F11 does it
+    await full(false)
+    await evaluate(`booth.saveSettings({ ...settings, kiosk: true }).then(s => { settings = s; return openSettings() })`)
+    await full(true)
+    assert.ok(await evaluate(`document.querySelector('#fullScreen').disabled`), 'kiosk mode holds the screen')
+    await evaluate(`booth.saveSettings({ ...settings, kiosk: false }).then(s => { settings = s; return openSettings() })`)
+    await full(false)
+    assert.ok(await evaluate(`!document.querySelector('#fullScreen').disabled`))
+    console.log('full screen ok')
+  }
   // The README's picture: without the test's made-up update.
   const news = hidden => evaluate(`document.querySelector('#updateNews').hidden = ${hidden}`)
   const hadNews = !(await evaluate(`document.querySelector('#updateNews').hidden`))
