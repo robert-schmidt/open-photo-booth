@@ -15,6 +15,8 @@ contextBridge.exposeInMainWorld('booth', {
   chooseFolder: () => ipcRenderer.invoke('dialog:folder'),
   openFolder: () => ipcRenderer.invoke('shell:open'),
   quit: () => ipcRenderer.invoke('app:quit'),
+  fullScreen: on => ipcRenderer.invoke('window:full', on),
+  onFullScreen: fn => ipcRenderer.on('window:full', (_e, on) => fn(on)),
   listEvents: () => ipcRenderer.invoke('events:list'),
   newEvent: () => ipcRenderer.invoke('events:new'),
   switchEvent: id => ipcRenderer.invoke('events:switch', id),

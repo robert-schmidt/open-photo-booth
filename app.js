@@ -446,6 +446,8 @@ async function openSettings() {
   fill(form.uiLang, Object.entries(UI_LANGS))
   fill(form.printer, [['', trUI('Ask each time (print dialog)')], ...(await booth.listPrinters()).map(p => [p.name, p.displayName || p.name])])
   for (const el of form.elements) if (el.name in settings) el[el.type === 'checkbox' ? 'checked' : 'value'] = settings[el.name]
+  $('#fullScreen').checked = await booth.fullScreen()
+  $('#fullScreen').disabled = settings.kiosk // kiosk mode holds the screen
   formBase = formValues()
   syncDirty()
   updatePreview()
@@ -637,6 +639,9 @@ $('#testShot').onclick = async () => {
   }
 }
 $('#quit').onclick = () => booth.quit()
+// Not a saved setting: the window follows the switch at once, and the switch follows the window (F11, a Mac's green button).
+$('#fullScreen').onchange = e => booth.fullScreen(e.target.checked)
+booth.onFullScreen(on => { $('#fullScreen').checked = on })
 $('#repoLink').onclick = () => booth.openRepo()
 $('#moreLink').onclick = () => booth.openMore()
 

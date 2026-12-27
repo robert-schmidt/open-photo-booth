@@ -121,13 +121,13 @@ async function print(file, widthIn, heightIn, portraitPaper = false) {
 
 ipcMain.handle('settings:get', readSettings)
 ipcMain.handle('settings:set', async (_e, { swapReady: _ready, ...s }) => {
-  const next = { ...defaults(), ...s }
+  const next = { ...defaults(), ...s }, { kiosk } = await readSettings()
   await fs.mkdir(path.dirname(settingsFile()), { recursive: true })
   // Flushed and then renamed over the old file, so a power cut can't leave the booth without its PIN or photos folder.
   await fs.writeFile(settingsFile() + '.tmp', JSON.stringify(Events.machine(next), null, 2), { flush: true })
   await fs.rename(settingsFile() + '.tmp', settingsFile())
   await Events.update(next)
-  win.setKiosk(!!next.kiosk)
+  if (kiosk || next.kiosk) win.setKiosk(!!next.kiosk) // not otherwise: on Windows, turning kiosk mode off also ends a full screen from F11 or the switch
   Update.automatic(next.autoInstall)
   await localBase() // sharing starts or stops with the event's setting
   return readSettings()
@@ -262,6 +262,12 @@ ipcMain.handle('shell:open', async () => {
   return shell.openPath(dir)
 })
 ipcMain.handle('app:quit', () => app.quit())
+// Full screen for now, like F11 (a touch screen has no such key); the kiosk setting is the one that lasts. Asked without
+// `on`, it only says how the window is.
+ipcMain.handle('window:full', (_e, on) => {
+  if (typeof on === 'boolean') win.setFullScreen(on)
+  return win.isFullScreen()
+})
 // The project's page, in the computer's browser. The address is fixed here: the page can't open any other.
 ipcMain.handle('app:repo', () => shell.openExternal('https://github.com/robert-schmidt/open-photo-booth'))
 ipcMain.handle('app:more', () => shell.openExternal('https://boothini.com/'))
@@ -297,6 +303,8 @@ app.whenReady().then(async () => {
     // beyond the ones the settings name (new versions, the face swap models)
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, spellcheck: false },
   })
+  win.on('enter-full-screen', () => win.webContents.send('window:full', true))
+  win.on('leave-full-screen', () => win.webContents.send('window:full', false))
   win.webContents.on('will-navigate', e => e.preventDefault())
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   win.loadURL('app://booth/index.html')
