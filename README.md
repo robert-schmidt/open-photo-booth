@@ -34,6 +34,7 @@
   - [Printing](#printing)
   - [Where your photos go](#where-your-photos-go)
   - [Running an event: checklist](#running-an-event-checklist)
+  - [Photos to phones](#photos-to-phones)
 - [Privacy](#privacy)
 - [Troubleshooting](#troubleshooting)
 - [FAQ](#faq)
@@ -70,13 +71,15 @@ Open Photo Booth is the opposite:
 |---|---|
 | **Guest flow** | Touch-to-start screen with a live, mirrored preview, then a big countdown framed like the photo, a flash and an editing screen that finishes by itself |
 | **Setup guide** | On first launch and for every new event, a few steps ask the language of the settings and of the guests, name the event, pick its layout and choose what guests can do |
-| **Events** | As many events as you like, each with its own settings, dated photo folder and session count; switch between them in the settings |
+| **Events** | As many events as you like, each with its own settings, dated photo folder and session count; switch between them in the settings, or duplicate one for the next booking |
+| **Your style** | Per event: your colour on the guests' buttons, and your own pictures or the event's newest photos as a slideshow on the start screen |
 | **Photos, boomerangs, videos** | Guests take photos, a boomerang (saved as MP4, with a flip-book print) or a video message with sound. You choose which are on offer |
 | **Editing screen** | Guests pick a look for all photos or one, retake a single photo, change the background, add stickers and face props, then Print or Done |
-| **Looks** | Black & white, sepia, warm, vivid, faded, comic and sketch, shown as thumbnails of the guest's own photo, plus auto-enhance |
+| **Looks** | Black & white, sepia, warm, vivid, faded, comic and sketch, shown as thumbnails of the guest's own photo, plus auto-enhance and your own `.cube` colour presets |
 | **Backgrounds** | Blur, studio and themed backdrops or your own images, cut out on the booth itself; or a real green screen with adjustable tolerance |
 | **Glam and no-blink** | Light or strong skin smoothing, and the booth keeps the frame where nobody blinked |
-| **Stickers and props** | Emoji and your own PNGs, moved, resized and turned with fingers; glasses, hats and crowns land on every face |
+| **Stickers and props** | Emoji and your own PNGs, moved, resized and turned with fingers; glasses, hats and crowns land on every face. Guests can also draw and sign with a finger |
+| **Photos to phones** | A QR code opens the photo, boomerang or video on the guest's phone, over your own Wi-Fi with nothing going online, see [Photos to phones](#photos-to-phones) |
 | **Face swap** | Guests put their faces into your scenes (posters, characters, covers), or become a character live on the start screen. Runs on the booth, after a one-time download of its models, see [Face swap](#face-swap) |
 | **Camera control** | Recent Sony and Nikon Z cameras over USB (beta): live view, the camera's own shutter and flash, full-resolution files. On macOS, Canon EOS, Nikon DSLRs and older bodies too, through libgphoto2 (experimental) |
 | **Languages** | The guests' screens in English, German, French, Spanish, Italian or Romanian, chosen per event; the settings, setup guide and layout editor in English or Spanish, chosen for the booth |
@@ -110,8 +113,8 @@ Download the latest version from the **[Releases page](https://github.com/robert
 
 | System | File |
 |---|---|
-| macOS, Apple Silicon (M1 or newer) | `Open-Photo-Booth-<version>-mac-arm64.dmg` |
-| macOS, Intel | `Open-Photo-Booth-<version>-mac-x64.dmg` |
+| macOS 13 or newer, Apple Silicon (M1 or newer) | `Open-Photo-Booth-<version>-mac-arm64.dmg` |
+| macOS 13 or newer, Intel | `Open-Photo-Booth-<version>-mac-x64.dmg` |
 | Windows 10 / 11 (64-bit) | `Open-Photo-Booth-<version>-win-x64.exe` |
 
 **macOS:** open the `.dmg` and drag **Open Photo Booth** into **Applications**. From 0.3.2 the app is signed and notarized by Apple, so it opens like any other app. Allow camera access when asked.
@@ -123,8 +126,8 @@ Download the latest version from the **[Releases page](https://github.com/robert
 1. **Connect** your camera (and printer, if you print).
 2. **Start** Open Photo Booth. The first time, a short **setup guide** asks for the language of the settings and of the guests, the event's name, its layout and what guests can do.
 3. The start screen appears with the live camera. **Open settings** with the **⚙️ in the top-right corner**, or by pressing **Ctrl + ,** (Windows) / **Cmd + ,** (Mac).
-4. **Set** your camera and printer, then **Save**.
-5. Turn on **Fullscreen kiosk**, step back, and let your guests have fun.
+4. **Set** your camera and printer, turn on **Fullscreen kiosk** under **This computer**, then **Save & close**.
+5. Step back, and let your guests have fun.
 
 <p align="center"><img src="docs/setup.jpg" width="410" alt="The setup guide: name the event"> <img src="docs/setup-guests.jpg" width="410" alt="The setup guide: what guests can do"></p>
 
@@ -137,9 +140,11 @@ Download the latest version from the **[Releases page](https://github.com/robert
 1. The **start screen** shows the live camera with your event name. Guests tap anywhere, or press a connected button or pedal. If the event offers boomerangs or video messages too, they pick one of three big buttons.
 2. A **countdown** appears for each photo, with the preview cut to the shape of the photo, followed by a flash. "Photo 2 of 4" shows how many photos are left.
 3. The **editing screen** shows the finished layout, with whichever tools the event allows:
-   - **Look**, **Background**, **Face swap** and **Stickers** apply to all photos; tap one photo to change only that one.
+   - **Look**, **Background** and **Face swap** apply to all photos; tap one photo to change only that one.
+   - **Stickers** and **Draw** go anywhere on the layout.
    - **Retake** replaces a single photo and keeps the other edits.
    - **Print** prints the layout (once per session, so prints aren't wasted).
+   - **Share** shows a QR code that opens the photo on the guest's phone.
    - **Done** returns to the start screen. If nobody touches anything, the booth finishes by itself after the idle time, shown as a shrinking bar on the Done button.
 
 ### Operator controls and settings
@@ -165,7 +170,7 @@ The menu has three parts, and each page is a few boxes. A box's colour says what
 | **Guests can make** | Photos, boomerangs, video messages (and the video's length) |
 | **Start button text** | The text on the start button ("Touch to start", "Tap for photos!", in any language) |
 | **Start screen pictures** | A folder of images shown on the start screen in place of the camera view: one is a background, several play as a slideshow until a guest starts. (Not with live face swap characters, where guests need to see themselves) |
-| **This event's photos on the start screen** | The event's newest twelve photos play as a slideshow on the start screen, after your own pictures if there are any. Every guest then sees earlier guests' photos, so it is off unless you turn it on |
+| **Show this event's photos on the start screen** | The event's newest twelve photos play as a slideshow on the start screen, after your own pictures if there are any. Every guest then sees earlier guests' photos, so it is off unless you turn it on |
 | **Layout** | The layout used for sessions; the preview next to it updates as you choose. **Import…** adds a template folder; **Edit layouts…** opens the layout editor |
 | **Default look** | The look photos start with; guests can change it if **Guests pick a look** is on |
 | **Glam** | Skin smoothing: off, light or strong |
@@ -207,7 +212,7 @@ The menu has three parts, and each page is a few boxes. A box's colour says what
 | **Fullscreen kiosk** | Locks the booth fullscreen, and starts it that way. Use **Quit** in settings to close the app |
 | **Save photos to** | The main photos folder; each event gets a subfolder |
 | **App language** | The operator's screens (settings, setup guide and layout editor) in English or Español, for this booth. It doesn't change the event's **Guests' language**. |
-| **New versions** | Every few hours the app asks this project's GitHub releases whether there is a new version. When there is, the settings say so (and the ⚙️ on the start screen gets a dot), and **Update to …** downloads it, installs it and restarts the app: about a minute, at a time you choose. Nothing changes on the booth until you press it |
+| **Version**, **Look now** | The version in use. Every few hours the app asks this project's GitHub releases whether there is a new version. When there is, the settings say so (and the ⚙️ on the start screen gets a dot), and **Update to …** downloads it, installs it and restarts the app: about a minute, at a time you choose. Nothing changes on the booth until you press it |
 | **Install new versions automatically** | Off by default. On: a new version is also downloaded by itself and installed once the start screen has been untouched for 15 minutes (or when you quit). Never during a session |
 
 The camera, microphone, printer, photos folder, kiosk mode and PIN belong to the computer; everything else is kept per event.
@@ -222,13 +227,13 @@ There are two ways a camera reaches the booth.
 
 | Maker | Cameras | Before you plug in |
 |---|---|---|
-| Sony | α1, α1 II, α9 II, α9 III, α7 IV, α7 V, α7C, α7C II, α7CR, α7R IV, α7R IVA, α7R V, α7R VI, α7S III, α6700, ZV-E1, ZV-E10 II, FX2, FX3, FX3A, FX30, RX1R III, RX0 II, ILX-LR1 | Set the camera's USB mode to **Remote Shoot (PC Remote)**. On Windows, install Sony's USB driver |
+| Sony | α1, α1 II, α9 II, α9 III, α7 IV, α7 V, α7C, α7C II, α7CR, α7R IV, α7R IVA, α7R V, α7R VI, α7S III, α6700, ZV-E1, ZV-E10 II, FX2, FX3 (firmware 2.00 or later), FX3A, FX30, RX1R III, RX0 II (firmware 3.00 or later), ILX-LR1 | Set the camera's USB mode to **Remote Shoot (PC Remote)**. On Windows, install Sony's USB driver |
 | Nikon | Z9, Z8, Zf, Z7II, Z7, Z6III, Z6II, Z6, Z5II, Z5IIC, Z5, Z50II, Z50, Z30, Zfc, ZR | Quit NX Tether and Camera Control Pro |
 | Canon EOS, Nikon DSLRs, older Sony and others | **macOS only, experimental:** the cameras [libgphoto2](http://www.gphoto.org/proj/libgphoto2/support.php) lists with image capture | Quit the maker's own tethering app (EOS Utility, Camera Control Pro, Imaging Edge). Sony: USB mode **PC Remote** |
 
 Good to know:
 
-- Set the camera to save JPEG (or RAW + JPEG), turn its auto power off off, and use a dummy battery for long events.
+- Set the camera to save JPEG (or RAW + JPEG), switch off its automatic power-off, and use a dummy battery for long events.
 - With studio flashes, live view looks dark, because the exposure is set for the flash. Sony: set **Live View Display** to **Setting Effect Off**. Nikon: turn **Apply settings to live view** off (on newer bodies, **View mode (photo Lv)** → **Adjust for ease of viewing**).
 - Sony's silent shutter (Silent Mode) keeps the flash from firing: leave it off.
 - The booth focuses at "1" in the countdown. **Settings → Camera → Test shot** checks focus, exposure and flash before guests arrive.
@@ -264,7 +269,7 @@ To turn it on:
 
 1. Under **Settings → Face swap** (or in the setup guide), tick **Offer face swap to guests**.
 2. Put your scene images in a folder and choose it under **Your scenes**.
-3. **Save.** The first time, the booth downloads the face swap models: about 450 to 700 MB, depending on its graphics card, so it needs an internet connection this once. The start screen and the settings show the progress. After that, face swap works offline. The very first swap takes a few minutes while the graphics card gets ready; later ones take well under a second.
+3. **Save & close.** The first time, the booth downloads the face swap models: about 450 to 700 MB, depending on its graphics card, so it needs an internet connection this once. The start screen and the settings show the progress. After that, face swap works offline. The very first swap takes a few minutes while the graphics card gets ready; later ones take well under a second.
 
 Setting up at home for a venue without internet? Press **Download now** in the settings there.
 
@@ -419,12 +424,24 @@ Open Photo Booth has **no accounts, no cloud, no analytics and no telemetry**. I
 | Problem | Fix |
 |---|---|
 | "No camera found" or a black preview | Check the camera is connected and not used by another app (Zoom, Teams, the camera utility's own app). macOS: **System Settings → Privacy & Security → Camera** → enable Open Photo Booth. Windows: **Settings → Privacy & security → Camera** → allow desktop apps. Then pick the camera in settings |
-| The DSLR doesn't appear | Install and start the maker's webcam utility, set the camera to video/movie mode if required, reconnect USB and restart the booth |
-| The photo looks low-resolution | Some webcam utilities are limited to 1080p. A capture card or a 4K webcam gives more pixels; good light helps the most |
+| A camera in webcam mode doesn't appear | Install and start the maker's webcam utility, set the camera to video/movie mode if required, reconnect USB and restart the booth |
+| A camera isn't offered as *controlled over USB* | Check that it is in the [list](#cameras) and in the USB mode given there, that the cable carries data, and that no other camera app is open. On macOS 26 and older, Canon EOS, Nikon DSLRs and older Sony bodies need version 0.8.1 or later. Still nothing? [Test the camera without the booth](#testing-a-camera-without-the-booth) |
+| A Nikon Z saves small photos without the flash, or Test shot says "no such file" | Update to 0.8.1 or later |
+| The photo looks low-resolution (webcam mode) | Some webcam utilities are limited to 1080p. A capture card or a 4K webcam gives more pixels; good light helps the most |
 | Prints have white borders or the wrong size | Set the paper size and borderless printing in the printer's **default** settings in the OS (silent printing uses them) |
 | macOS: "can't be opened" or "damaged" (versions before 0.3.2, which weren't signed) | Right-click the app → Open; or System Settings → Privacy & Security → Open Anyway. As a last resort: `xattr -cr "/Applications/Open Photo Booth.app"` |
 | Windows SmartScreen warning | Click **More info → Run anyway** (the app isn't signed with a paid certificate) |
 | Forgot the settings PIN | Quit the app (Alt+F4 / Cmd+Q) and clear the `"pin"` value in `settings.json`: macOS `~/Library/Application Support/Open Photo Booth/settings.json`, Windows `%APPDATA%\Open Photo Booth\settings.json` |
+
+### Testing a camera without the booth
+
+On a Mac, quit the booth and run this in Terminal. It lists the cameras it finds, counts live view frames and takes one photo:
+
+```bash
+"/Applications/Open Photo Booth.app/Contents/Resources/camera-helper/bin/camera-helper" probe
+```
+
+That tries Sony and Nikon Z cameras. For Canon EOS, Nikon DSLRs and older Sony bodies, add `--gphoto` at the end. If your camera should work and doesn't, [open an issue](https://github.com/robert-schmidt/open-photo-booth/issues) with what it printed, your camera model and your macOS version.
 
 ## FAQ
 
@@ -444,19 +461,19 @@ Open Photo Booth has **no accounts, no cloud, no analytics and no telemetry**. I
 
 Ideas for future versions (contributions welcome):
 
-- Camera control on Windows, and time on real Canon and Nikon DSLR bodies for the libgphoto2 side
+- Camera control on Windows, and time on real cameras: Nikon Z, and Canon EOS and Nikon DSLRs through libgphoto2
 - More languages for the guests' screens: one row per text in `i18n.js`
 
 ## Development
 
-Requirements: Node.js 22 or newer and npm.
+Requirements: Node.js 22.12 or newer and npm.
 
 ```bash
 git clone https://github.com/robert-schmidt/open-photo-booth.git
 cd open-photo-booth
 npm install
 npm start      # run the app
-npm test       # layout model and template self-check
+npm test       # quick checks: layouts, printing, translations, sharing, cameras
 npm run e2e    # drive the real app with a fake camera: setup guide, sessions, events, editing, boomerangs, PIN, editor
 npm run dist   # build installers for your OS into dist/
 ```
@@ -476,7 +493,7 @@ npm run dist   # build installers for your OS into dist/
 
 `camera-helper/build/mac/bin/camera-helper probe` tries the first camera it finds without the app: it lists cameras, counts live view frames and takes a photo. That is the cameras of the makers' SDKs; `camera-helper probe --gphoto` tries libgphoto2's instead. `BOOTH_SIM_CAMERA=photo.jpg npm start` adds a simulated camera showing that photo.
 
-The app is deliberately small and dependency-free at runtime:
+The app is deliberately small: plain JavaScript, no framework, and three libraries at runtime (MediaPipe, `electron-updater` and `qrcode-generator`), plus browser-inswapper for face swap:
 
 | File | Purpose |
 |---|---|
@@ -502,7 +519,7 @@ The app is deliberately small and dependency-free at runtime:
 | `editor.js` | The visual layout editor |
 | `layout.js` | Template model: parse/serialize `template.xml`, colour and fitting maths (shared with tests) |
 | `templates/` | Built-in layouts |
-| `test.js` | Self-check: `npm test` |
+| `test.js`, `test/nikon.mjs` | Quick checks: `npm test` |
 | `e2e.mjs` | End-to-end check in a throwaway profile: `npm run e2e`. `npm run e2e -- docs` also refreshes the README screenshots |
 
 **Versions and the changelog.** Every change that users can notice gets a line under `## [Unreleased]` in `CHANGELOG.md`, in the same commit. Versions follow [Semantic Versioning](https://semver.org/): new features raise the middle number, fixes the last one. `npm test` fails when `package.json`'s version has no dated entry in the changelog.
