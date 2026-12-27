@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-27
+
 ### Fixed
 
 - **Nikon Z: the camera's own full-resolution photo is used.** The booth looked for the file in the wrong place, so sessions were saved with a small live view picture instead, without the flash, and **Test shot** failed with "no such file" ([#5](https://github.com/robert-schmidt/open-photo-booth/issues/5)).
@@ -221,7 +223,8 @@ First public release.
 - **Input:** `Space`/`Enter` start a session, for USB buttons and foot pedals.
 - **Installers:** macOS (Apple Silicon and Intel, ad-hoc signed) and Windows, built and published by GitHub Actions.
 
-[Unreleased]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/robert-schmidt/open-photo-booth/compare/v0.5.3...v0.6.0
