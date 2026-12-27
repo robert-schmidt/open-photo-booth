@@ -52,6 +52,15 @@ const Events = (() => {
     await applySettings()
     if (more) await openSettings()
   })
+  // A copy has everything but a name of its own, so that is where the typing goes.
+  $('#duplicateEvent').onclick = async () => {
+    const from = settings.eventId
+    await go(booth.duplicateEvent)
+    if (settings.eventId === from) return // it didn't work, and go said so
+    form.eventName.focus()
+    form.eventName.select()
+    toast(trUI('This is the copy: give it a name of its own.'))
+  }
   $('#removeEvent').onclick = async () => {
     if (await ask(trUI('Remove "{name}" from the list? Its photos stay in their folder.', { name: settings.eventName }), trUI('Remove event'), true)) go(() => booth.removeEvent(settings.eventId))
   }

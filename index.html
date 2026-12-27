@@ -211,8 +211,8 @@
   .settings-hint kbd { font: inherit; font-weight: 700; }
   #swapProgress { right: auto; left: 22px; }
   body:not([data-screen="attract"]) .settings-hint { display: none; }
-  #toast { position: fixed; left: 50%; bottom: 3vh; transform: translateX(-50%); padding: .8em 1.4em; border-radius: 12px; max-width: 90vw;
-           background: rgba(20,20,20,.94); font-size: 1.1rem; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 10; }
+  #toast { position: fixed; inset: auto auto 3vh 50%; margin: 0; border: 1px solid var(--edge); box-shadow: 0 8px 30px rgba(0,0,0,.6); transform: translateX(-50%); padding: .8em 1.4em; border-radius: 12px; max-width: 90vw;
+           background: rgba(20,20,20,.97); font-size: 1.1rem; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 10; }
   #toast.on { opacity: 1; }
 
   input, select, textarea { font: inherit; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--edge); background: var(--well); color: var(--text); width: 100%; }
@@ -470,7 +470,7 @@
   <div id="corner" role="button" title="Settings" aria-label="Settings" data-ui-title="Settings" data-ui-label="Settings">⚙️</div>
   <div id="settingsHint" class="settings-hint" hidden><span data-ui>Set up your booth here, or press</span> <kbd></kbd> <span>→</span></div>
   <div id="swapProgress" class="settings-hint" role="status" hidden></div>
-  <div id="toast" role="status"></div>
+  <div id="toast" role="status" popover="manual"></div>
 
   <div id="shareSheet" class="sheet" hidden>
       <h2 data-tr>📱 Scan to get your photo</h2>
@@ -494,8 +494,9 @@
           <div class="card">
             <h4 data-ui>Event in use</h4>
             <div class="field wide"><label for="eventId" data-ui>Event</label>
-              <div class="row"><select id="eventId"></select><button type="button" id="newEvent" data-ui>New</button><button type="button" id="removeEvent" class="danger" data-ui>Remove</button></div>
-              <p id="eventStats" class="hint"></p></div>
+              <div class="row"><select id="eventId"></select><button type="button" id="newEvent" data-ui>New</button><button type="button" id="duplicateEvent" data-ui>Duplicate</button><button type="button" id="removeEvent" class="danger" data-ui>Remove</button></div>
+              <p id="eventStats" class="hint"></p>
+              <p class="hint" data-ui>Duplicate makes a copy of this event with the same settings and none of its photos. New goes through the setup guide.</p></div>
           </div>
           <div class="card guests">
             <h4 data-ui>What guests see</h4>

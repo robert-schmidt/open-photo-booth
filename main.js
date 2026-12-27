@@ -134,6 +134,11 @@ ipcMain.handle('settings:set', async (_e, { swapReady: _ready, ...s }) => {
 })
 ipcMain.handle('events:list', async () => Events.list((await readSettings()).outputDir))
 ipcMain.handle('events:new', async () => { await Events.create(await readSettings()); return readSettings() })
+ipcMain.handle('events:duplicate', async () => {
+  const s = await readSettings()
+  await Events.duplicate(s.eventId, uiSay(s.uiLang, '{name} (copy)', { name: s.eventName }))
+  return readSettings()
+})
 ipcMain.handle('events:switch', async (_e, id) => { await Events.activate(id); return readSettings() })
 ipcMain.handle('events:remove', async (_e, id) => { await Events.remove(id); return readSettings() })
 // Photos to phones on the same network (local-share.js), when the event has it on. localBase: where a photo's page

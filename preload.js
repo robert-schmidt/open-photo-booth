@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld('booth', {
   onFullScreen: fn => ipcRenderer.on('window:full', (_e, on) => fn(on)),
   listEvents: () => ipcRenderer.invoke('events:list'),
   newEvent: () => ipcRenderer.invoke('events:new'),
+  duplicateEvent: () => ipcRenderer.invoke('events:duplicate'),
   switchEvent: id => ipcRenderer.invoke('events:switch', id),
   removeEvent: id => ipcRenderer.invoke('events:remove', id),
   logSession: entry => ipcRenderer.invoke('session:log', entry),
