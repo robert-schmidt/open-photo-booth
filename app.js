@@ -43,6 +43,8 @@ function canvas(w, h) { return Object.assign(document.createElement('canvas'), {
 function toast(msg) {
   const t = $('#toast')
   t.textContent = msg
+  t.hidePopover()
+  t.showPopover() // over whatever is open now, the settings too
   t.classList.add('on')
   clearTimeout(toast.timer)
   toast.timer = setTimeout(() => t.classList.remove('on'), 4000)

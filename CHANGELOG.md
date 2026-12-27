@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Fixed
 
 - **Saving the settings on Windows no longer ends full screen.** A booth put in full screen with F11 went back to a window at every save.
+- **Messages show over the settings.** While the settings were open, a message such as "Could not save settings" was hidden behind them.
 - **The setup guide fits a small window.** Its buttons were partly cut off in the smallest one.
 
 ## [0.7.0] - 2026-12-25
