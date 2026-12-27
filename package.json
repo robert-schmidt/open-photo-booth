@@ -12,7 +12,7 @@
     "build": "npm run build:faceswap && npm run build:camera",
     "prestart": "npm run build",
     "start": "electron .",
-    "test": "node test.js",
+    "test": "node test.js && node test/nikon.mjs",
     "pree2e": "npm run build",
     "e2e": "node e2e.mjs",
     "predist": "npm run build",

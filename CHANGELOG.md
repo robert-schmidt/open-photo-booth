@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Nikon Z: the camera's own full-resolution photo is used.** The booth looked for the file in the wrong place, so sessions were saved with a small live view picture instead, without the flash, and **Test shot** failed with "no such file" ([#5](https://github.com/robert-schmidt/open-photo-booth/issues/5)).
+- **Nikon Z: live view starts again after the booth was closed.** It was left on in the camera, which then refused to start it ("live view didn't start (-109)").
+- **Nikon Z: a photo waits for the autofocus to finish**, and a camera set to save RAW only is told apart from one that sent nothing.
+- **Canon EOS, Nikon DSLRs and older Sony cameras are found on macOS 26 and older.** libgphoto2, which controls them, crashed there as soon as the booth looked for cameras. That was also why Nikon Z cameras weren't found in 0.5.0 to 0.5.2.
+
 ## [0.8.0] - 2026-12-27
 
 ### Added
