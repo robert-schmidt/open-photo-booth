@@ -304,6 +304,24 @@ try {
   await evaluate(`booth.removeEvent(${JSON.stringify(gala)})`)
   assert.deepEqual((await evaluate('booth.listEvents()')).events.map(e => e.eventName), ['Anna & Ben'])
   assert.equal((await jpgs(path.join(outDir, `${day} Gala`))).length, 5, 'removing an event keeps its photos')
+
+  // Duplicate: a copy with the same settings, a name of its own (typed right away) and none of the photos.
+  const settingsOf = `(({ eventId, eventName, ...rest }) => Object.entries(rest).join())(settings)`, was = await evaluate(settingsOf)
+  await evaluate('requestSettings()')
+  await until('document.querySelector("#settings").open')
+  await evaluate(`showSection('Event'); document.querySelector('#duplicateEvent').click()`)
+  await until(`settings.eventName === 'Anna & Ben (copy)' && document.activeElement === form.eventName`)
+  assert.ok(await evaluate(`(t => t.matches(':popover-open.on') && t.textContent.startsWith('This is the copy'))(document.querySelector('#toast'))`), 'and a message over the settings says so')
+  await shot('event-duplicated.jpg')
+  assert.equal(await evaluate(settingsOf), was, 'the copy has the settings of the event it was made from')
+  assert.equal(await evaluate('document.querySelector("#eventStats").textContent'), '0 sessions, 0 prints')
+  await cdp('Input.insertText', { text: 'Day two' }) // over the name, which is selected
+  await evaluate('document.querySelector("#saveSettings").click()')
+  await until(`!document.querySelector('#settings').open && settings.eventName === 'Day two'`)
+  assert.deepEqual((await evaluate('booth.listEvents()')).events.map(e => [e.eventName, e.sessions]), [['Anna & Ben', 5], ['Day two', 0]])
+  await evaluate(`booth.removeEvent(settings.eventId).then(s => { settings = s; return applySettings() })`)
+  await until('video.videoWidth > 0')
+  assert.equal(await evaluate('settings.eventId'), first)
   console.log('events ok')
 
   // 1c. Review: a look applies to every photo, retaking photo 2 replaces only that file, a touch restarts the idle

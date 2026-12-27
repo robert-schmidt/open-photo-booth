@@ -62,6 +62,15 @@ const create = serial(async s => {
   await save(store)
 })
 
+// A copy of an event under another name, to set the next one up from: all its settings as they are saved, none of its photos.
+const duplicate = serial(async (id, eventName) => {
+  const store = await load()
+  const e = newEvent({ ...find(store, id).settings, eventName })
+  store.events.push(e)
+  store.activeId = e.id
+  await save(store)
+})
+
 const activate = serial(async id => {
   const store = await load()
   if (!store.events.some(e => e.id === id)) return
@@ -131,4 +140,4 @@ async function list(outputDir) {
   return { activeId: find(store).id, events }
 }
 
-module.exports = { machine, merge, update, create, activate, remove, dir, log, list, guest, guestRow }
+module.exports = { machine, merge, update, create, duplicate, activate, remove, dir, log, list, guest, guestRow }

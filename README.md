@@ -158,7 +158,7 @@ The menu has three parts, and each page is a few boxes. A box's colour says what
 
 | Setting | What it does |
 |---|---|
-| **Event**, **New**, **Remove** | The event in use. **New** starts another one as a copy of the current event and opens the setup guide. **Remove** takes an event off the list; its photos stay |
+| **Event**, **New**, **Duplicate**, **Remove** | The event in use. **Duplicate** makes a copy of it, with the same settings and layout and none of its photos: give it a name and it's ready. **New** also starts from the current event's settings, and goes through the setup guide. **Remove** takes an event off the list; its photos stay |
 | **Event name** | Shown on the start screen, used for `{event}` in layouts and in the name of this event's photo folder |
 | **Guests' language** | The guests' screens in English, German, French, Spanish, Italian or Romanian, per event: buttons, hints, the countdown texts and the page a QR code opens on a phone. Your own texts stay as typed. |
 | **Your colour** | The colour of the buttons on the guests' screens and on the page a QR code opens on their phone, per event |
